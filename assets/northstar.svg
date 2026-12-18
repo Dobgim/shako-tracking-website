@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#071b32"/><path d="M24 4 29.5 18.5 44 24l-14.5 5.5L24 44l-5.5-14.5L4 24l14.5-5.5L24 4Z" fill="#f3bd3e"/><circle cx="24" cy="24" r="4" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Northstar Logistics">
+  <rect width="48" height="48" rx="12" fill="#071b32"/>
+  <rect x="1.25" y="1.25" width="45.5" height="45.5" rx="10.75" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5"/>
+  <g fill="none" stroke="#f3bd3e" stroke-opacity="0.45" stroke-width="1.75" stroke-linecap="round">
+    <path d="M28.94 8.78A16 16 0 0 1 39.22 19.06"/>
+    <path d="M39.22 28.94A16 16 0 0 1 28.94 39.22"/>
+    <path d="M19.06 39.22A16 16 0 0 1 8.78 28.94"/>
+    <path d="M8.78 19.06A16 16 0 0 1 19.06 8.78"/>
+  </g>
+  <path d="M24 5.5 28.6 19.4 42.5 24 28.6 28.6 24 42.5 19.4 28.6 5.5 24 19.4 19.4Z" fill="#f3bd3e"/>
+  <path d="M24 5.5 24 24 19.4 19.4Z M42.5 24 24 24 28.6 19.4Z M24 42.5 24 24 28.6 28.6Z M5.5 24 24 24 19.4 28.6Z" fill="#ffe08a" fill-opacity="0.65"/>
+  <circle cx="24" cy="24" r="4.2" fill="#071b32"/>
+  <circle cx="24" cy="24" r="2.1" fill="#ffffff"/>
+</svg>
