@@ -448,7 +448,10 @@ async function handleApi(request, response, url) {
     const trackingNumber = (url.searchParams.get("number") || "").trim().toUpperCase();
     if (!trackingNumber || trackingNumber.length > 64) fail(400, "Enter a valid tracking reference.");
     const shipment = database.prepare(`
-      SELECT tracking_number, origin, destination, shipment_type, status, estimated_delivery, updated_at
+      SELECT tracking_number, order_reference, origin, destination, shipment_type,
+             package_description, package_weight, package_dimensions, quantity,
+             shipping_fee, currency, payment_status, status, estimated_delivery,
+             created_at, updated_at
       FROM shipments WHERE tracking_number = ?
     `).get(trackingNumber);
     if (!shipment) fail(404, "We could not find that tracking reference. Check the number or contact our team.");
@@ -560,6 +563,15 @@ async function handleApi(request, response, url) {
     sendJson(response, 200, { shipment });
     return true;
   }
+  if (shipmentMatch && request.method === "DELETE") {
+    requireAdmin(request);
+    const id = Number(shipmentMatch[1]);
+    const existing = shipmentById(id);
+    if (!existing) fail(404, "Shipment not found.");
+    database.prepare("DELETE FROM shipments WHERE id = ?").run(id);
+    sendJson(response, 200, { deleted: true, tracking_number: existing.tracking_number });
+    return true;
+  }
 
   fail(404, "API route not found.");
 }
@@ -604,9 +616,13 @@ async function handleRequest(request, response) {
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   response.setHeader("X-Frame-Options", "DENY");
   response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com https://maps.googleapis.com https://maps.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https://maps.googleapis.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   try {
     const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+    if (url.pathname === "/api/config" && request.method === "GET") {
+      sendJson(response, 200, { mapsApiKey: process.env.GOOGLE_MAPS_API_KEY || "" });
+      return;
+    }
     if (url.pathname.startsWith("/api/") && (!database || databaseInitError)) {
       fail(503, databaseInitError ? databaseInitError.message : "Database is currently unavailable.");
     }

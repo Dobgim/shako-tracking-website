@@ -5,6 +5,7 @@ const notice = document.querySelector("[data-admin-notice]");
 const logoutButton = document.querySelector("[data-logout]");
 let shipments = [];
 let currentAdminEmail = "";
+let activeShipmentDetail = null;
 
 async function api(url, options = {}) {
   const response = await fetch(url, {
@@ -156,6 +157,7 @@ async function openShipment(id) {
   try {
     const data = await api(`/api/admin/shipments/${id}`);
     const { shipment, events } = data;
+    activeShipmentDetail = { shipment, events };
     document.querySelector("[data-detail-title]").textContent = shipment.tracking_number;
     document.querySelector("[data-detail-subtitle]").textContent = `Order ${shipment.order_reference} · Created ${formatDate(shipment.created_at)}`;
     document.querySelector("[data-shipment-parties]").innerHTML = [
@@ -188,6 +190,105 @@ document.querySelector("[data-open-create]").addEventListener("click", () => sho
 document.querySelector("[data-view-shipments]").addEventListener("click", () => showView("shipments"));
 document.querySelector("[data-close-detail]").addEventListener("click", () => {
   document.querySelector("[data-shipment-detail]").hidden = true;
+  activeShipmentDetail = null;
+});
+
+function openAdminInvoice() {
+  if (!activeShipmentDetail) return;
+  const { shipment, events } = activeShipmentDetail;
+  let modal = document.querySelector("[data-invoice-modal]");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.className = "invoice-modal";
+    modal.setAttribute("data-invoice-modal", "");
+    document.body.appendChild(modal);
+  }
+  const fee = Number(shipment.shipping_fee || 0).toFixed(2);
+  const currency = escapeHtml(shipment.currency || "USD");
+  const paymentText = String(shipment.payment_status || "pending").replaceAll("_", " ").toUpperCase();
+  const issueDate = new Date(shipment.created_at || Date.now()).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+
+  modal.innerHTML = `
+    <div class="invoice-backdrop" data-close-invoice></div>
+    <div class="invoice-sheet" role="dialog" aria-modal="true" aria-label="Northstar shipment invoice">
+      <div class="invoice-toolbar no-print">
+        <button type="button" class="button button-yellow" data-print-invoice>Print / Save PDF</button>
+        <button type="button" class="button button-outline-dark" data-close-invoice>Close</button>
+      </div>
+      <div class="invoice-head">
+        <img src="assets/logo.svg" alt="Northstar Logistics" class="invoice-logo">
+        <div class="invoice-meta">
+          <span class="invoice-badge">${escapeHtml(paymentText)}</span>
+          <strong>INVOICE #${escapeHtml(shipment.order_reference || shipment.tracking_number)}</strong>
+          <small>Issued: ${escapeHtml(issueDate)}</small>
+        </div>
+      </div>
+      <div class="invoice-grid">
+        <div>
+          <h4>From (Sender)</h4>
+          <p><strong>${escapeHtml(shipment.sender_name)}</strong></p>
+          <p>${escapeHtml(shipment.sender_address)}</p>
+          <p>${escapeHtml(shipment.sender_phone)}${shipment.sender_email ? ` · ${escapeHtml(shipment.sender_email)}` : ""}</p>
+        </div>
+        <div>
+          <h4>To (Receiver)</h4>
+          <p><strong>${escapeHtml(shipment.receiver_name)}</strong></p>
+          <p>${escapeHtml(shipment.receiver_address)}</p>
+          <p>${escapeHtml(shipment.receiver_phone)}${shipment.receiver_email ? ` · ${escapeHtml(shipment.receiver_email)}` : ""}</p>
+        </div>
+      </div>
+      <div class="invoice-grid">
+        <div>
+          <h4>Shipment details</h4>
+          <p><strong>Tracking ref:</strong> ${escapeHtml(shipment.tracking_number)}</p>
+          <p><strong>Mode:</strong> ${escapeHtml(titleCase(shipment.shipment_type))}</p>
+          <p><strong>Status:</strong> ${escapeHtml(titleCase(shipment.status))}</p>
+        </div>
+        <div>
+          <h4>Route</h4>
+          <p><strong>Origin:</strong> ${escapeHtml(shipment.origin)}</p>
+          <p><strong>Destination:</strong> ${escapeHtml(shipment.destination)}</p>
+          <p><strong>Estimated delivery:</strong> ${escapeHtml(shipment.estimated_delivery || "TBD")}</p>
+        </div>
+      </div>
+      <table class="invoice-table">
+        <thead><tr><th>Description</th><th>Qty</th><th>Weight</th><th>Dimensions</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>${escapeHtml(shipment.package_description)}</td>
+            <td>${escapeHtml(String(shipment.quantity || 1))}</td>
+            <td>${shipment.package_weight ? `${escapeHtml(String(shipment.package_weight))} kg` : "—"}</td>
+            <td>${escapeHtml(shipment.package_dimensions || "—")}</td>
+            <td>${currency} ${fee}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="invoice-total">
+        <span>Total amount due</span>
+        <strong>${currency} ${fee}</strong>
+      </div>
+      <p class="invoice-foot">Last milestone: ${escapeHtml(events?.at(-1)?.location || shipment.origin)} · Northstar Logistics Operations</p>
+    </div>`;
+  modal.hidden = false;
+  modal.querySelectorAll("[data-close-invoice]").forEach((el) => el.addEventListener("click", () => { modal.hidden = true; }));
+  modal.querySelector("[data-print-invoice]")?.addEventListener("click", () => window.print());
+}
+
+document.querySelector("[data-open-invoice]")?.addEventListener("click", openAdminInvoice);
+document.querySelector("[data-delete-shipment]")?.addEventListener("click", async () => {
+  if (!activeShipmentDetail) return;
+  const { shipment } = activeShipmentDetail;
+  if (!confirm(`Delete shipment ${shipment.tracking_number}? This action cannot be undone.`)) return;
+  try {
+    await api(`/api/admin/shipments/${shipment.id}`, { method: "DELETE" });
+    document.querySelector("[data-shipment-detail]").hidden = true;
+    activeShipmentDetail = null;
+    showNotice(`Shipment ${shipment.tracking_number} was deleted.`);
+    await loadShipments();
+    await loadDashboard();
+  } catch (error) {
+    showNotice(error.message, true);
+  }
 });
 document.querySelector("#shipment-search").addEventListener("input", filterShipments);
 document.querySelector("#shipment-status-filter").addEventListener("change", filterShipments);
