@@ -1,13 +1,19 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
+const os = require("node:os");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 
 const ROOT = __dirname;
 const PORT = Number.parseInt(process.env.PORT || "3000", 10);
 const HOST = process.env.HOST || "127.0.0.1";
-const databasePath = path.resolve(ROOT, process.env.DB_PATH || "data/northstar.sqlite");
+const defaultDbPath = process.env.VERCEL
+  ? path.join(os.tmpdir(), "northstar.sqlite")
+  : path.resolve(ROOT, "data/northstar.sqlite");
+const databasePath = process.env.DB_PATH
+  ? path.resolve(ROOT, process.env.DB_PATH)
+  : defaultDbPath;
 const sessionCookie = "northstar_admin_session";
 const sessionLifetimeMs = 8 * 60 * 60 * 1000;
 const allowedStatuses = new Set(["booked", "picked_up", "in_transit", "customs", "out_for_delivery", "delivered", "delayed", "exception", "cancelled"]);
@@ -570,7 +576,7 @@ function serveStatic(request, response, url) {
   fs.createReadStream(filePath).pipe(response);
 }
 
-const server = http.createServer(async (request, response) => {
+async function handleRequest(request, response) {
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   response.setHeader("X-Frame-Options", "DENY");
   response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
@@ -590,24 +596,30 @@ const server = http.createServer(async (request, response) => {
     }
     sendJson(response, status, { error: status === 500 ? "An unexpected server error occurred." : error.message });
   }
-});
-
-server.on("error", (error) => {
-  console.error("Could not start Northstar Logistics:", error.message);
-  database.close();
-  process.exitCode = 1;
-});
-
-server.listen(PORT, HOST, () => {
-  console.log(`Northstar Logistics is running at http://${HOST}:${PORT}`);
-  console.log(`SQLite database: ${databasePath}`);
-});
-
-function shutdown() {
-  server.close(() => {
-    database.close();
-    process.exit(0);
-  });
 }
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+
+module.exports = handleRequest;
+
+if (require.main === module && !process.env.VERCEL) {
+  const server = http.createServer(handleRequest);
+
+  server.on("error", (error) => {
+    console.error("Could not start Northstar Logistics:", error.message);
+    database.close();
+    process.exitCode = 1;
+  });
+
+  server.listen(PORT, HOST, () => {
+    console.log(`Northstar Logistics is running at http://${HOST}:${PORT}`);
+    console.log(`SQLite database: ${databasePath}`);
+  });
+
+  function shutdown() {
+    server.close(() => {
+      database.close();
+      process.exit(0);
+    });
+  }
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+}
