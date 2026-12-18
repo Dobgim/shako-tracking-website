@@ -3,12 +3,20 @@ const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { DatabaseSync } = require("node:sqlite");
+
+let DatabaseSync = null;
+try {
+  ({ DatabaseSync } = require("node:sqlite"));
+} catch {
+  DatabaseSync = null;
+}
 
 const ROOT = __dirname;
-const PORT = Number.parseInt(process.env.PORT || "3000", 10);
+const parsedPort = Number.parseInt(process.env.PORT || "3000", 10);
+const PORT = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : 3000;
 const HOST = process.env.HOST || "127.0.0.1";
-const defaultDbPath = process.env.VERCEL
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const defaultDbPath = isServerless
   ? path.join(os.tmpdir(), "northstar.sqlite")
   : path.resolve(ROOT, "data/northstar.sqlite");
 const databasePath = process.env.DB_PATH
@@ -21,13 +29,22 @@ const allowedPaymentStatuses = new Set(["pending", "paid", "refunded", "not_requ
 const allowedShipmentTypes = new Set(["parcel", "pallet", "container", "ocean_freight", "air_freight", "road_freight", "rail_freight", "specialist"]);
 const loginAttempts = new Map();
 
-if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
-  throw new Error("PORT must be a valid TCP port.");
-}
+let database = null;
+let databaseInitError = null;
 
-fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-const database = new DatabaseSync(databasePath);
-database.exec(`
+function initDatabase() {
+  if (!DatabaseSync) {
+    databaseInitError = new Error("SQLite (node:sqlite) is unavailable in this Node.js runtime.");
+    return;
+  }
+  try {
+    fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+    database = new DatabaseSync(databasePath);
+  } catch (err) {
+    console.warn("Falling back to in-memory SQLite database:", err.message);
+    database = new DatabaseSync(":memory:");
+  }
+  database.exec(`
   PRAGMA foreign_keys = ON;
   PRAGMA journal_mode = WAL;
   PRAGMA busy_timeout = 5000;
@@ -84,8 +101,15 @@ database.exec(`
   CREATE INDEX IF NOT EXISTS idx_shipments_created ON shipments(created_at);
   CREATE INDEX IF NOT EXISTS idx_events_shipment ON shipment_events(shipment_id, event_at);
 `);
+  initializeAdmin();
+}
 
-initializeAdmin();
+try {
+  initDatabase();
+} catch (error) {
+  databaseInitError = error;
+  console.error("Database initialization failed:", error.message);
+}
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -583,6 +607,9 @@ async function handleRequest(request, response) {
   response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   try {
     const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+    if (url.pathname.startsWith("/api/") && (!database || databaseInitError)) {
+      fail(503, databaseInitError ? databaseInitError.message : "Database is currently unavailable.");
+    }
     const handled = await handleApi(request, response, url);
     if (handled) return;
     if (request.method !== "GET" && request.method !== "HEAD") fail(405, "Method not allowed.");
@@ -605,7 +632,7 @@ if (require.main === module && !process.env.VERCEL) {
 
   server.on("error", (error) => {
     console.error("Could not start Northstar Logistics:", error.message);
-    database.close();
+    if (database) database.close();
     process.exitCode = 1;
   });
 
@@ -616,7 +643,7 @@ if (require.main === module && !process.env.VERCEL) {
 
   function shutdown() {
     server.close(() => {
-      database.close();
+      if (database) database.close();
       process.exit(0);
     });
   }
