@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b32">
+  <meta name="description" content="Track and ship freight worldwide with Northstar Logistics. Air, ocean, road, rail and specialist cargo, all in one place.">
+  <title>Northstar Logistics | Every shipment, in view</title>
+  <link rel="icon" href="assets/northstar.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div data-site-header></div>
+  <main>
+    <section class="hero hero-home">
+      <div class="hero-shade"></div>
+      <div class="container hero-content">
+        <p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> ONE PARTNER. EVERY ROUTE.</p>
+        <h1>Move the world.<br><span>We’ll keep you in it.</span></h1>
+        <p class="hero-copy">From a single parcel to a full container, see where every shipment is and what happens next.</p>
+        <div class="hero-actions">
+          <a class="button button-yellow" href="tracking.html">Track a shipment <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
+          <a class="button button-outline-light" href="services.html">Explore shipping</a>
+        </div>
+        <div class="hero-proof"><span class="proof-mark"><svg class="icon"><use href="assets/icons.svg#check"></use></svg></span> Clear updates. Fair terms. Real people.</div>
+      </div>
+      <a class="hero-scroll" href="#services" aria-label="Scroll to services"><span></span> SCROLL TO EXPLORE</a>
+      <div class="hero-coordinate">51°30'26.4"N&nbsp; 0°07'39.0"W</div>
+    </section>
+
+    <section class="tracking-strip" aria-label="Quick shipment tracking">
+      <div class="container strip-inner">
+        <div class="strip-label"><span class="live-dot"></span><div><strong>Your shipment, at a glance</strong><small>Track parcels, pallets, containers and more</small></div></div>
+        <form class="quick-track" data-track-form>
+          <label class="sr-only" for="quick-tracking-number">Enter your tracking number</label>
+          <svg class="icon"><use href="assets/icons.svg#scan"></use></svg>
+          <input id="quick-tracking-number" name="trackingNumber" placeholder="Enter tracking or reference number" required>
+          <button class="button button-navy" type="submit">Track shipment <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></button>
+        </form>
+      </div>
+      <div class="container"><p class="form-feedback" data-track-feedback aria-live="polite"></p></div>
+    </section>
+
+    <section class="section section-services" id="services">
+      <div class="container">
+        <div class="section-heading heading-split">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> SHIPPING WITHOUT BOUNDARIES</p><h2>One network.<br><span>Every kind of cargo.</span></h2></div>
+          <p>One place to plan, ship and track what matters to you. Choose the route that fits your cargo, timeline and budget.</p>
+        </div>
+        <div class="service-grid">
+          <a class="service-card" href="services.html#air">
+            <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=85" alt="Passenger aircraft above the clouds">
+            <div class="service-overlay"><span class="service-index">01 / SPEED</span><h3>Air freight</h3><span class="service-link">Fast, connected routes <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div>
+          </a>
+          <a class="service-card" href="services.html#ocean">
+            <img src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=900&q=85" alt="Ocean cargo vessel carrying shipping containers">
+            <div class="service-overlay"><span class="service-index">02 / CAPACITY</span><h3>Ocean & container</h3><span class="service-link">Room for every scale <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div>
+          </a>
+          <a class="service-card" href="services.html#ground">
+            <img src="https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=85" alt="Freight truck on an open road">
+            <div class="service-overlay"><span class="service-index">03 / FLEXIBILITY</span><h3>Road & rail</h3><span class="service-link">Door-to-door reach <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div>
+          </a>
+        </div>
+        <div class="section-end-link"><span>And specialist care for temperature-sensitive, oversized and high-value cargo.</span><a class="text-link" href="services.html">See all services <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a></div>
+      </div>
+    </section>
+
+    <section class="section cargo-overview">
+      <div class="container">
+        <div class="section-heading heading-split">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> MORE THAN PARCELS</p><h2>One place for<br><span>every kind of cargo.</span></h2></div>
+          <p>Personal deliveries, business freight, full containers and specialist goods all have a place here. Tell us what you are moving and we’ll help you explore the options.</p>
+        </div>
+        <div class="cargo-grid">
+          <a class="cargo-card" href="services.html#air"><img src="https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?auto=format&fit=crop&w=800&q=85" alt="Parcels moving along a sorting conveyor for delivery"><div><span class="cargo-number">01 / PERSONAL</span><h3>Parcels & personal goods</h3><p>Send documents, gifts, luggage and everyday items with service choices to suit the journey.</p><span class="cargo-link">Explore parcel shipping <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div></a>
+          <a class="cargo-card" href="services.html#ground"><img src="https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=800&q=85" alt="Business inventory organized for freight and distribution"><div><span class="cargo-number">02 / BUSINESS</span><h3>Pallets & business freight</h3><p>Move stock, equipment and pallets between suppliers, warehouses, stores and customers.</p><span class="cargo-link">Explore business freight <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div></a>
+          <a class="cargo-card" href="services.html#ocean"><img src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=800&q=85" alt="Container vessel transporting cargo across the ocean"><div><span class="cargo-number">03 / LARGE SCALE</span><h3>Containers & project cargo</h3><p>Coordinate full or shared container space and larger shipments across connected routes.</p><span class="cargo-link">Explore container shipping <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div></a>
+          <a class="cargo-card" href="services.html#specialist"><img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=85" alt="Cargo staged for careful specialist handling"><div><span class="cargo-number">04 / SPECIAL HANDLING</span><h3>Sensitive & specialist goods</h3><p>Discuss fragile, temperature-sensitive, oversized or high-value cargo before booking.</p><span class="cargo-link">Discuss specialist cargo <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></span></div></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section journey-section">
+      <div class="container journey-layout">
+        <div class="journey-image"><img src="https://images.unsplash.com/photo-1566576721346-d4a3b4eaeb55?auto=format&fit=crop&w=1200&q=88" alt="Shipment being sorted and prepared for its delivery journey"><span class="photo-caption">FROM FIRST DETAILS TO FINAL HANDOFF</span></div>
+        <div class="journey-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A CLEARER WAY TO SHIP</p>
+          <h2>Four steps.<br><span>Fewer unknowns.</span></h2>
+          <p>Shipping should feel manageable, whether it’s your first parcel or your hundredth freight booking.</p>
+          <div class="journey-steps">
+            <article><span class="journey-step-number">01</span><div><h3>Tell us what’s moving</h3><p>Share the cargo, collection and delivery details, and your timing needs.</p></div></article>
+            <article><span class="journey-step-number">02</span><div><h3>Choose a suitable route</h3><p>Compare available services, expected timing and costs before you confirm.</p></div></article>
+            <article><span class="journey-step-number">03</span><div><h3>Follow the journey</h3><p>Use your shipment reference to check milestones and see what happens next.</p></div></article>
+            <article><span class="journey-step-number">04</span><div><h3>Get help through delivery</h3><p>Reach our team for an update, a question or support if plans change.</p></div></article>
+          </div>
+          <a class="text-link" href="contact.html">Start planning a shipment <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark">
+      <div class="container split-feature">
+        <div class="feature-photo"><img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=88" alt="Modern logistics warehouse with cargo ready for dispatch"><span class="photo-caption">BUILT AROUND YOUR BUSINESS</span><span class="photo-number">01 — 04</span></div>
+        <div class="feature-copy"><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> BUILT FOR THE BIG PICTURE</p><h2>Not just a tracking number.<br><span>A clearer way forward.</span></h2><p>Get dependable milestones, proactive support and a team that can help with shipments of every size — from a personal delivery to a multi-stop supply chain.</p>
+          <div class="benefit-list">
+            <div><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#globe"></use></svg></span><p><strong>One view of every route</strong><small>Follow air, sea, road and rail on one tracking page.</small></p></div>
+            <div><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#shield"></use></svg></span><p><strong>Policies that put you first</strong><small>Clear options and fair remedies when plans change.</small></p></div>
+            <div><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#headset"></use></svg></span><p><strong>People who pick up</strong><small>Get help from a real logistics specialist.</small></p></div>
+          </div>
+          <a class="text-link text-link-yellow" href="policies.html">Our customer promise <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about-home">
+      <div class="container about-home-layout">
+        <div class="about-home-image">
+          <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=88" alt="Logistics team coordinating freight in a modern warehouse">
+          <div class="about-image-note"><svg class="icon"><use href="assets/icons.svg#northstar"></use></svg><span>SHIPPING THAT MOVES WITH YOU</span></div>
+        </div>
+        <div class="about-home-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A LITTLE ABOUT NORTHSTAR</p>
+          <h2>Good logistics starts with listening.</h2>
+          <p>We bring shipping options and helpful people together, so individuals and businesses can move what matters with more clarity and confidence.</p>
+          <div class="about-home-points">
+            <div><strong>One connected view</strong><span>Air, ocean, road, rail and specialist freight.</span></div>
+            <div><strong>Clear from the start</strong><span>Understand routes, costs and terms before booking.</span></div>
+            <div><strong>Here when plans change</strong><span>Real support through the parts that matter.</span></div>
+          </div>
+          <a class="text-link" href="about.html">Get to know Northstar <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section membership-teaser">
+      <div class="container membership-banner">
+        <div class="membership-banner-copy"><p class="eyebrow"><span class="eyebrow-line"></span> THE NORTHSTAR MEMBERSHIP</p><h2>Good shipping<br>should go further.</h2><p>Get priority support, member-only rates and a simpler way to manage every shipment.</p><a class="button button-navy" href="membership.html">Find your membership <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a></div>
+        <div class="member-card-art" aria-label="Illustration of the Northstar member card">
+          <div class="member-card"><div class="member-card-top"><span class="brand-symbol"><svg class="icon"><use href="assets/icons.svg#northstar"></use></svg></span><span>NORTHSTAR<br><small>LOGISTICS MEMBER</small></span><svg class="icon card-chip"><use href="assets/icons.svg#chip"></use></svg></div><div class="member-card-bottom"><span>YOUR WORLD, IN MOTION</span><span>NS&nbsp; / &nbsp;01</span></div></div>
+          <span class="card-orbit orbit-one"></span><span class="card-orbit orbit-two"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section home-faq">
+      <div class="container faq-layout">
+        <div class="faq-image"><img src="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1100&q=88" alt="Logistics team preparing parcels and freight for dispatch"><div class="faq-image-note"><svg class="icon"><use href="assets/icons.svg#headset"></use></svg><span>QUESTIONS ARE PART OF THE JOURNEY</span></div></div>
+        <div class="faq-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> QUICK ANSWERS</p>
+          <h2>Good to know before you ship.</h2>
+          <details class="faq-item"><summary>Can I track more than a parcel?</summary><p>Yes. Northstar is designed for parcels, pallets, containers, business freight and specialist shipments. Use the reference supplied by your sender or shipping coordinator.</p></details>
+          <details class="faq-item"><summary>How do I choose between air, ocean and road?</summary><p>It depends on your cargo, timing, route and budget. <a href="services.html">Explore the service options</a>, then contact us if you’d like help comparing them.</p></details>
+          <details class="faq-item"><summary>What if my shipment is delayed or arrives damaged?</summary><p>Contact our team with your reference and any photos or documents. We’ll help trace the shipment and explain the next steps under our <a href="policies.html">customer policies</a>.</p></details>
+          <details class="faq-item"><summary>Can I cancel a shipment or request a refund?</summary><p>Eligible packages may be refundable under the conditions in our <a href="policies.html#claims">refund and cancellation policy</a>. We’ll confirm the applicable terms before booking.</p></details>
+          <a class="text-link" href="faq.html">See all frequently asked questions <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-cta">
+      <div class="container bottom-cta-inner"><div><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> READY WHEN YOU ARE</p><h2>Let’s get it moving.</h2></div><a class="button button-yellow" href="contact.html">Talk to a shipping expert <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a></div>
+    </section>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>
