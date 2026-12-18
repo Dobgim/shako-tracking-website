@@ -32,7 +32,7 @@ if (footer) {
     <footer class="site-footer"><div class="container footer-main">
       <div class="footer-brand-col"><a class="brand brand-footer" href="index.html"><span class="brand-mark">${icon("northstar")}</span><span class="brand-name">NORTHSTAR<small>LOGISTICS</small></span></a><p>Freight for every kind of journey. Thoughtful support from pickup to delivery.</p><a class="footer-contact-link" href="mailto:hello@northstarlogistics.example">hello@northstarlogistics.example</a></div>
       <div class="footer-links"><h2>Explore</h2><a href="about.html">About Northstar</a><a href="services.html">Shipping services</a><a href="tracking.html">Track a shipment</a><a href="membership.html">Membership</a></div>
-      <div class="footer-links"><h2>Here for you</h2><a href="faq.html">Frequently asked questions</a><a href="policies.html">Customer policies</a><a href="contact.html">Contact our team</a><a href="policies.html#claims">Refunds & claims</a><a href="admin.html">Admin sign in</a></div>
+      <div class="footer-links"><h2>Here for you</h2><a href="faq.html">Frequently asked questions</a><a href="policies.html">Customer policies</a><a href="contact.html">Contact our team</a><a href="policies.html#claims">Refunds & claims</a></div>
       <div class="footer-news"><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> ON YOUR ROUTE</p><p>Better shipping begins with a better conversation.</p><a class="text-link text-link-yellow" href="contact.html">Let’s talk ${icon("arrow")}</a></div>
     </div><div class="container footer-bottom"><span>© <span data-year></span> Northstar Logistics. All rights reserved.</span><span>Clear updates. Fair terms. Real people.</span><a href="policies.html">Privacy & service policies</a></div></footer>`;
 }
