@@ -301,6 +301,8 @@ function applyStatusChrome(card, record, state) {
   if (heading) heading.textContent = latestEvent?.remark || statusText;
   const badge = card.querySelector(".live-badge");
   if (badge) badge.classList.toggle("is-moving", state.moving);
+  const summary = card.querySelector("[data-shipment-summary]");
+  if (summary) summary.innerHTML = renderShipmentSummary(shipment);
   const steps = card.querySelector(".shipment-steps");
   if (steps) steps.innerHTML = renderSteps(events);
 }
@@ -543,6 +545,51 @@ async function findShipment(reference) {
   return data;
 }
 
+const milestoneSteps = ["Picked up", "In transit", "Customs", "Out for delivery", "Delivered"];
+const milestoneIndex = {
+  booked: -1, pending_pickup: -1, cancelled: -1, returned_to_sender: -1,
+  picked_up: 0, at_origin_hub: 0, departed_facility: 0,
+  in_transit: 1, arrived_at_hub: 1, on_hold: 1, awaiting_payment: 1, delayed: 1, exception: 1,
+  customs: 2, customs_cleared: 2,
+  out_for_delivery: 3, delivery_attempted: 3, ready_for_pickup: 3,
+  delivered: 4
+};
+const attentionStatuses = new Set(["on_hold", "awaiting_payment", "delayed", "exception", "delivery_attempted", "cancelled", "returned_to_sender"]);
+
+function renderShipmentSummary(shipment) {
+  const status = statusLabels[shipment.status] || shipment.status;
+  const mode = getShipmentMode(shipment.shipment_type);
+  const step = milestoneIndex[shipment.status] ?? 1;
+  const fill = shipment.status === "delivered" ? 100 : Math.max(0, ((step + 1) / milestoneSteps.length) * 100);
+  const tone = shipment.status === "delivered" ? "done" : attentionStatuses.has(shipment.status) ? "attention" : step < 0 ? "idle" : "active";
+  const estimate = shipment.status === "delivered"
+    ? "Delivered"
+    : shipment.estimated_delivery
+      ? new Date(`${shipment.estimated_delivery}T00:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })
+      : "To be confirmed";
+  return `
+    <div class="summary-headline">
+      <div class="summary-ref">
+        <strong>${escapeHtml(shipment.tracking_number)}</strong>
+        <span class="summary-status" data-tone="${tone}"><span class="summary-status-dot"></span>${escapeHtml(status)}</span>
+      </div>
+      <div class="summary-route" title="${escapeHtml(shipment.origin)} → ${escapeHtml(shipment.destination)}">
+        <span>${escapeHtml(shipment.origin)}</span><b aria-hidden="true">→</b><span>${escapeHtml(shipment.destination)}</span>
+      </div>
+    </div>
+    <p class="summary-section-label">Delivery progress</p>
+    <div class="milestone-track"><div class="milestone-fill" style="width:${fill}%"></div></div>
+    <ol class="milestone-steps">${milestoneSteps.map((label, i) => `<li class="${i < step ? "is-done" : i === step ? "is-current" : ""}">${label}</li>`).join("")}</ol>
+    <div class="summary-parties">
+      <div><small>Sender</small><strong>${escapeHtml(shipment.sender_name || "—")}</strong></div>
+      <div><small>Receiver</small><strong>${escapeHtml(shipment.receiver_name || "—")}</strong></div>
+    </div>
+    <div class="summary-eta">
+      <div><small>${shipment.status === "delivered" ? "Status" : "Estimated delivery"}</small><strong>${escapeHtml(estimate)}</strong></div>
+      <span class="summary-mode">→ ${escapeHtml(mode.label)}</span>
+    </div>`;
+}
+
 function renderShipmentResult(reference, data) {
   trackedRecords.set(reference, { shipment: data.shipment, events: data.events, clockOffsetMs: clockOffsetFrom(data) });
   const { shipment, events } = data;
@@ -555,6 +602,7 @@ function renderShipmentResult(reference, data) {
   const isActive = activeMovingStatuses.has(shipment.status);
   return `<div class="tracking-result-card" data-shipment-card="${escapeHtml(reference)}">
     <div class="result-topline"><span class="result-label">TRACKING · ${escapeHtml(reference)}</span><span class="status-pill">${escapeHtml(currentStatus)}</span></div>
+    <div class="shipment-summary" data-shipment-summary>${renderShipmentSummary(shipment)}</div>
     <h3 data-result-heading>${escapeHtml(latestEvent?.remark || currentStatus)}</h3>
     <p>${escapeHtml(latestEvent?.location || shipment.origin)} <span class="result-separator">/</span> ${shipment.status === "delivered" ? "Delivery completed" : `Estimated delivery: ${escapeHtml(estimate)}`}</p>
     <div class="live-tracker-box">
