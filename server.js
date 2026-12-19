@@ -34,6 +34,19 @@ const allowedStatuses = new Set([
 const allowedPaymentStatuses = new Set(["pending", "paid", "refunded", "not_required"]);
 const allowedShipmentTypes = new Set(["parcel", "pallet", "container", "ocean_freight", "air_freight", "road_freight", "rail_freight", "specialist"]);
 const loginAttempts = new Map();
+const movingStatuses = new Set(db.MOVING_STATUSES);
+
+// Progress is stored as the total time a shipment has spent moving. Pausing (e.g. on hold) banks the
+// elapsed time; resuming starts a new moving stretch, so the package continues from where it stopped.
+function nextTransitState(existing, newStatus, nowIso) {
+  let transitMs = Number(existing?.transit_ms || 0);
+  if (existing?.moving_since) {
+    const since = Date.parse(existing.moving_since);
+    if (Number.isFinite(since)) transitMs += Math.max(0, Date.parse(nowIso) - since);
+  }
+  if (newStatus === "booked" || newStatus === "pending_pickup" || newStatus === "cancelled" || newStatus === "returned_to_sender") transitMs = 0;
+  return { transitMs: Math.round(transitMs), movingSince: movingStatuses.has(newStatus) ? nowIso : "" };
+}
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -270,13 +283,14 @@ async function shipmentCreate(body) {
         tracking_number, order_reference, sender_name, sender_email, sender_phone, sender_address,
         receiver_name, receiver_email, receiver_phone, receiver_address, origin, destination,
         shipment_type, package_description, package_weight, package_dimensions, quantity, shipping_fee,
-        currency, payment_status, status, estimated_delivery, remark, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        currency, payment_status, status, estimated_delivery, remark, transit_ms, moving_since, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       trackingNumber, orderReference, input.senderName, input.senderEmail, input.senderPhone, input.senderAddress,
       input.receiverName, input.receiverEmail, input.receiverPhone, input.receiverAddress, input.origin, input.destination,
       input.shipmentType, input.packageDescription, input.packageWeight, input.packageDimensions, input.quantity, input.shippingFee,
-      input.currency, input.paymentStatus, input.status, input.estimatedDelivery, input.remark, now, now
+      input.currency, input.paymentStatus, input.status, input.estimatedDelivery, input.remark,
+      0, movingStatuses.has(input.status) ? now : "", now, now
     ]);
     await db.run(`
       INSERT INTO shipment_events (shipment_id, status, location, remark, event_at)
@@ -305,10 +319,14 @@ async function shipmentUpdate(id, body) {
   if (!allowedPaymentStatuses.has(paymentStatus)) fail(400, "Select a valid payment status.");
 
   const updatedAt = new Date().toISOString();
+  const transit = status === existing.status && existing.moving_since
+    ? { transitMs: Number(existing.transit_ms || 0), movingSince: existing.moving_since }
+    : nextTransitState(existing, status, updatedAt);
   await db.run(`
-    UPDATE shipments SET status = ?, payment_status = ?, estimated_delivery = ?, remark = ?, updated_at = ?
+    UPDATE shipments SET status = ?, payment_status = ?, estimated_delivery = ?, remark = ?,
+      transit_ms = ?, moving_since = ?, updated_at = ?
     WHERE id = ?
-  `, [status, paymentStatus, estimate, internalRemark, updatedAt, id]);
+  `, [status, paymentStatus, estimate, internalRemark, transit.transitMs, transit.movingSince, updatedAt, id]);
   if (body.status !== undefined || body.location !== undefined || publicRemark) {
     const eventRemark = publicRemark || `Shipment status updated to ${status.replaceAll("_", " ")}.`;
     await db.run(`
@@ -359,7 +377,7 @@ async function handleApi(request, response, url) {
       SELECT tracking_number, order_reference, origin, destination, shipment_type,
              package_description, package_weight, package_dimensions, quantity,
              shipping_fee, currency, payment_status, status, estimated_delivery,
-             created_at, updated_at
+             transit_ms, moving_since, created_at, updated_at
       FROM shipments WHERE tracking_number = ?
     `, [trackingNumber]);
     if (!shipment) fail(404, "We could not find that tracking reference. Check the number or contact our team.");
@@ -368,7 +386,8 @@ async function handleApi(request, response, url) {
       FROM shipment_events WHERE shipment_id = (SELECT id FROM shipments WHERE tracking_number = ?)
       ORDER BY event_at ASC, id ASC
     `, [trackingNumber]);
-    sendJson(response, 200, { shipment, events });
+    shipment.transit_ms = Number(shipment.transit_ms || 0);
+    sendJson(response, 200, { shipment, events, server_time: new Date().toISOString() });
     return true;
   }
 

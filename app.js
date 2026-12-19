@@ -78,30 +78,43 @@ const statusLabels = {
 };
 
 const activeMovingStatuses = new Set(["picked_up", "departed_facility", "in_transit", "customs_cleared", "out_for_delivery"]);
+const resetStatuses = new Set(["booked", "pending_pickup", "cancelled", "returned_to_sender"]);
 
 const shipmentModes = {
-  air_freight: { label: "Air freight", speedKmh: 850, movingLabel: "In flight" },
-  ocean_freight: { label: "Ocean freight", speedKmh: 35, movingLabel: "At sea" },
-  container: { label: "Container ship", speedKmh: 35, movingLabel: "At sea" },
-  rail_freight: { label: "Rail freight", speedKmh: 90, movingLabel: "By rail" },
-  road_freight: { label: "Road freight", speedKmh: 60, movingLabel: "On the road" },
-  parcel: { label: "Road courier", speedKmh: 60, movingLabel: "On the road" },
-  pallet: { label: "Road freight", speedKmh: 60, movingLabel: "On the road" },
-  specialist: { label: "Specialist transport", speedKmh: 60, movingLabel: "In transit" }
+  air_freight: { label: "Air freight", speedKmh: 850, movingLabel: "In flight", vehicle: "plane" },
+  ocean_freight: { label: "Ocean freight", speedKmh: 35, movingLabel: "At sea", vehicle: "ship" },
+  container: { label: "Container ship", speedKmh: 35, movingLabel: "At sea", vehicle: "ship" },
+  rail_freight: { label: "Rail freight", speedKmh: 90, movingLabel: "By rail", vehicle: "train" },
+  road_freight: { label: "Road freight", speedKmh: 60, movingLabel: "On the road", vehicle: "truck" },
+  parcel: { label: "Road courier", speedKmh: 60, movingLabel: "On the road", vehicle: "truck" },
+  pallet: { label: "Road freight", speedKmh: 60, movingLabel: "On the road", vehicle: "truck" },
+  specialist: { label: "Specialist transport", speedKmh: 60, movingLabel: "In transit", vehicle: "truck" }
+};
+
+const vehicleSvgs = {
+  plane: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>',
+  truck: '<svg viewBox="0 0 32 24" aria-hidden="true"><rect x="1" y="4" width="18" height="12" rx="1.5" fill="currentColor"/><path fill="currentColor" d="M20 8h6l4 4.5V16H20Z"/><path fill="rgba(0,0,0,.25)" d="M22 9.5h3.4l2.4 3H22Z"/><circle cx="7" cy="18" r="2.6" fill="#0b1b33" stroke="currentColor" stroke-width="1.4"/><circle cx="24" cy="18" r="2.6" fill="#0b1b33" stroke="currentColor" stroke-width="1.4"/></svg>',
+  ship: '<svg viewBox="0 0 32 24" aria-hidden="true"><path fill="currentColor" d="M2 14h28l-3.5 6.5H6Z"/><rect x="6" y="8" width="5" height="5" fill="currentColor"/><rect x="12" y="8" width="5" height="5" fill="currentColor" opacity=".8"/><rect x="18" y="8" width="5" height="5" fill="currentColor"/><rect x="9" y="3" width="5" height="4.5" fill="currentColor" opacity=".8"/><rect x="24" y="5" width="3" height="8" fill="currentColor"/></svg>',
+  train: '<svg viewBox="0 0 32 24" aria-hidden="true"><rect x="2" y="5" width="12" height="11" rx="2" fill="currentColor"/><rect x="16" y="5" width="14" height="11" rx="2" fill="currentColor"/><rect x="4" y="7.5" width="8" height="3.5" fill="rgba(0,0,0,.25)"/><circle cx="6" cy="18.5" r="2" fill="currentColor"/><circle cx="11" cy="18.5" r="2" fill="currentColor"/><circle cx="20" cy="18.5" r="2" fill="currentColor"/><circle cx="26" cy="18.5" r="2" fill="currentColor"/></svg>'
+};
+
+const pinSvgs = {
+  origin: '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C20 51 38 31 38 19A18 18 0 0 0 2 19c0 12 18 32 18 32Z" fill="#14234f" stroke="#fff" stroke-width="2"/><circle cx="20" cy="19" r="11" fill="#fff"/><path d="M13.5 18.5 20 14l6.5 4.5V25h-13Z" fill="none" stroke="#14234f" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.5 25v-4h7v4M16.5 22.5h7" stroke="#14234f" stroke-width="1.4"/></svg>',
+  destination: '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C20 51 38 31 38 19A18 18 0 0 0 2 19c0 12 18 32 18 32Z" fill="#e3001b" stroke="#fff" stroke-width="2"/><path d="M15 28V11M15 12h10l-2.5 3.5L25 19H15" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'
 };
 
 let mapsPromise = null;
-const liveTimers = [];
+const liveCleanups = [];
 const trackedRecords = new Map();
 
 function clearLiveTimers() {
-  while (liveTimers.length) {
-    clearInterval(liveTimers.pop());
+  while (liveCleanups.length) {
+    try { liveCleanups.pop()(); } catch { /* ignore */ }
   }
 }
 
 function getShipmentMode(type) {
-  return shipmentModes[type] || { label: "Road freight", speedKmh: 60, movingLabel: "On the road" };
+  return shipmentModes[type] || shipmentModes.road_freight;
 }
 
 function haversineKm(a, b) {
@@ -114,14 +127,6 @@ function haversineKm(a, b) {
   return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
-function interpolatePoint(a, b, fraction) {
-  const t = Math.max(0, Math.min(1, fraction));
-  return {
-    lat: a.lat + (b.lat - a.lat) * t,
-    lng: a.lng + (b.lng - a.lng) * t
-  };
-}
-
 function formatDuration(hours) {
   if (!Number.isFinite(hours) || hours <= 0) return "Arriving now";
   const totalMinutes = Math.round(hours * 60);
@@ -132,138 +137,80 @@ function formatDuration(hours) {
   return `${remHours}h ${totalMinutes % 60}m`;
 }
 
-function computeProgressState(shipment, events, distanceKm) {
+function fallbackDistanceKm(type) {
+  if (type === "air_freight") return 1800;
+  if (type === "ocean_freight" || type === "container") return 2600;
+  return 420;
+}
+
+const pausedNotes = {
+  at_origin_hub: "Processed at origin hub",
+  arrived_at_hub: "Stopped at transit hub",
+  customs: "Paused at customs clearance",
+  on_hold: "On hold · paused until released",
+  awaiting_payment: "Paused · awaiting payment",
+  delivery_attempted: "Delivery attempted · awaiting redelivery",
+  ready_for_pickup: "Ready for pickup",
+  delayed: "Delayed · held in transit",
+  exception: "Exception · paused pending review",
+  booked: "Booked at origin · awaiting pickup",
+  pending_pickup: "Pending pickup at origin",
+  returned_to_sender: "Returned to sender",
+  cancelled: "Shipment cancelled",
+  delivered: "Delivered at destination"
+};
+
+// Progress is time-based: the server records how long the shipment has been moving in total (transit_ms)
+// plus when the current moving stretch began (moving_since). Distance covered = constant speed × moving time,
+// so a pause freezes the package exactly where it is and resuming continues from that point.
+function computeProgressState(record, distanceKm, nowMs = Date.now()) {
+  const { shipment } = record;
   const mode = getShipmentMode(shipment.shipment_type);
-  const effectiveDistance = distanceKm && distanceKm > 1 ? distanceKm : (shipment.shipment_type === "air_freight" ? 1800 : shipment.shipment_type === "ocean_freight" || shipment.shipment_type === "container" ? 2600 : 420);
-  const totalHours = effectiveDistance / mode.speedKmh;
-  const startIso = events?.[0]?.event_at || shipment.created_at || shipment.updated_at;
-  const startMs = startIso ? new Date(startIso).getTime() : Date.now();
-  const elapsedHours = Math.max(0, (Date.now() - startMs) / 3600000);
-  const rawPct = totalHours > 0 ? (elapsedHours / totalHours) * 100 : 0;
-
-  let percent = 0;
-  let speedDisplay = 0;
-  let moving = false;
-  let stateNote = "Awaiting dispatch";
-
-  switch (shipment.status) {
-    case "booked":
-    case "pending_pickup":
-      percent = 0;
-      stateNote = shipment.status === "pending_pickup" ? "Pending pickup at origin" : "Booked at origin · awaiting pickup";
-      break;
-    case "picked_up":
-      percent = Math.min(8, Math.max(3, rawPct));
-      speedDisplay = Math.round(mode.speedKmh * 0.5);
-      moving = true;
-      stateNote = "Picked up · departing origin";
-      break;
-    case "at_origin_hub":
-      percent = 10;
-      speedDisplay = 0;
-      stateNote = "Processed at origin hub";
-      break;
-    case "departed_facility":
-      percent = Math.min(35, Math.max(12, rawPct));
-      speedDisplay = mode.speedKmh;
-      moving = true;
-      stateNote = `Departed facility · ${mode.speedKmh} km/h`;
-      break;
-    case "in_transit":
-      percent = Math.min(91, Math.max(10, rawPct));
-      speedDisplay = mode.speedKmh;
-      moving = true;
-      stateNote = `${mode.movingLabel} · ${mode.speedKmh} km/h`;
-      break;
-    case "arrived_at_hub":
-      percent = Math.min(78, Math.max(45, rawPct));
-      speedDisplay = 0;
-      stateNote = "Arrived at transit hub";
-      break;
-    case "customs":
-      percent = Math.min(78, Math.max(48, rawPct));
-      speedDisplay = 0;
-      stateNote = "Paused at customs clearance";
-      break;
-    case "customs_cleared":
-      percent = Math.min(88, Math.max(60, rawPct));
-      speedDisplay = mode.speedKmh;
-      moving = true;
-      stateNote = `Customs cleared · ${mode.speedKmh} km/h`;
-      break;
-    case "on_hold":
-      percent = Math.min(85, Math.max(12, rawPct));
-      speedDisplay = 0;
-      stateNote = "On hold · paused until released";
-      break;
-    case "awaiting_payment":
-      percent = Math.min(85, Math.max(8, rawPct));
-      speedDisplay = 0;
-      stateNote = "Paused · awaiting payment";
-      break;
-    case "out_for_delivery":
-      percent = Math.min(98, Math.max(92, rawPct));
-      speedDisplay = Math.min(mode.speedKmh, 45);
-      moving = true;
-      stateNote = "Out for final delivery";
-      break;
-    case "delivery_attempted":
-      percent = 95;
-      speedDisplay = 0;
-      stateNote = "Delivery attempted · awaiting redelivery";
-      break;
-    case "ready_for_pickup":
-      percent = 98;
-      speedDisplay = 0;
-      stateNote = "Ready for pickup at destination";
-      break;
-    case "delivered":
-      percent = 100;
-      speedDisplay = 0;
-      stateNote = "Delivered at destination";
-      break;
-    case "delayed":
-      percent = Math.min(85, Math.max(14, rawPct));
-      speedDisplay = 0;
-      stateNote = "Delayed · held in transit";
-      break;
-    case "exception":
-      percent = Math.min(85, Math.max(14, rawPct));
-      speedDisplay = 0;
-      stateNote = "Exception · paused pending review";
-      break;
-    case "returned_to_sender":
-      percent = 0;
-      speedDisplay = 0;
-      stateNote = "Returned to sender";
-      break;
-    case "cancelled":
-      percent = 0;
-      speedDisplay = 0;
-      stateNote = "Shipment cancelled";
-      break;
-    default:
-      percent = Math.min(90, Math.max(10, rawPct));
-      speedDisplay = mode.speedKmh;
-      moving = true;
-      stateNote = `${mode.movingLabel} · ${mode.speedKmh} km/h`;
+  const distance = distanceKm && distanceKm > 1 ? distanceKm : fallbackDistanceKm(shipment.shipment_type);
+  const serverNow = nowMs + (record.clockOffsetMs || 0);
+  let movingMs = Number(shipment.transit_ms || 0);
+  if (shipment.moving_since) {
+    const since = Date.parse(shipment.moving_since);
+    if (Number.isFinite(since)) movingMs += Math.max(0, serverNow - since);
   }
 
-  const coveredKm = (effectiveDistance * percent) / 100;
-  const remainingKm = Math.max(0, effectiveDistance - coveredKm);
-  const etaHours = moving && speedDisplay > 0 ? remainingKm / speedDisplay : 0;
+  let fraction;
+  if (shipment.status === "delivered") fraction = 1;
+  else if (resetStatuses.has(shipment.status)) fraction = 0;
+  else fraction = Math.min(1, (movingMs / 3600000) * mode.speedKmh / distance);
+
+  const moving = activeMovingStatuses.has(shipment.status) && fraction < 1;
+  const coveredKm = distance * fraction;
+  const remainingKm = Math.max(0, distance - coveredKm);
+  let stateNote = pausedNotes[shipment.status] || "Paused";
+  if (moving) stateNote = `${mode.movingLabel} · ${mode.speedKmh} km/h`;
+  else if (activeMovingStatuses.has(shipment.status)) stateNote = "Arriving at destination";
+
+  let etaText = "Paused";
+  if (shipment.status === "delivered") etaText = "Delivered";
+  else if (moving) etaText = formatDuration(remainingKm / mode.speedKmh);
+  else if (activeMovingStatuses.has(shipment.status)) etaText = "Arriving now";
+  else if (resetStatuses.has(shipment.status)) etaText = "Not started";
+
+  let phase = "paused";
+  if (moving) phase = "moving";
+  else if (shipment.status === "delivered") phase = "delivered";
+  else if (resetStatuses.has(shipment.status)) phase = "idle";
+  else if (activeMovingStatuses.has(shipment.status)) phase = "arrived";
 
   return {
-    percent,
-    speedKmh: speedDisplay,
-    nominalSpeedKmh: mode.speedKmh,
+    fraction,
+    percent: fraction * 100,
+    speedKmh: moving ? mode.speedKmh : 0,
     modeLabel: mode.label,
+    vehicle: mode.vehicle,
     moving,
+    phase,
     stateNote,
-    distanceKm: effectiveDistance,
+    distanceKm: distance,
     coveredKm,
     remainingKm,
-    etaText: shipment.status === "delivered" ? "Completed" : moving ? formatDuration(etaHours) : "Paused"
+    etaText
   };
 }
 
@@ -306,167 +253,276 @@ function geocodeAddress(geocoder, address) {
   });
 }
 
-function updateLiveTelemetryUI(card, state) {
-  const pct = state.percent;
-  const pctLabel = pct > 0 && pct < 100 ? pct.toFixed(2) : pct.toFixed(0);
-  const fill = card.querySelector("[data-progress-fill]");
-  const pctEl = card.querySelector("[data-progress-pct]");
-  const speedEl = card.querySelector("[data-live-speed]");
-  const distEl = card.querySelector("[data-live-distance]");
-  const etaEl = card.querySelector("[data-live-eta]");
-  const noteEl = card.querySelector("[data-live-note]");
-  const pinEl = card.querySelector("[data-radar-pin]");
-
-  if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-  if (pctEl) pctEl.textContent = `${pctLabel}%`;
-  if (speedEl) speedEl.textContent = `${state.speedKmh} km/h`;
-  if (distEl) distEl.textContent = `${Math.round(state.coveredKm).toLocaleString()} / ${Math.round(state.distanceKm).toLocaleString()} km`;
-  if (etaEl) etaEl.textContent = state.etaText;
-  if (noteEl) noteEl.textContent = state.stateNote;
-  if (pinEl) pinEl.style.left = `${Math.max(0, Math.min(100, pct))}%`;
+let HtmlOverlayClass = null;
+function makeHtmlOverlay(maps, position, element) {
+  if (!HtmlOverlayClass) {
+    HtmlOverlayClass = class extends maps.OverlayView {
+      constructor(pos, el) {
+        super();
+        this.pos = pos;
+        this.el = el;
+        this.el.style.position = "absolute";
+      }
+      onAdd() { this.getPanes().floatPane.appendChild(this.el); }
+      draw() {
+        const projection = this.getProjection();
+        if (!projection) return;
+        const point = projection.fromLatLngToDivPixel(this.pos);
+        if (point) this.el.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      }
+      onRemove() { this.el.remove(); }
+      setPosition(pos) { this.pos = pos; this.draw(); }
+    };
+  }
+  return new HtmlOverlayClass(new maps.LatLng(position), element);
 }
 
-async function mountLiveMap(card, shipment, events) {
+function buildPinElement(kind, label, text) {
+  const el = document.createElement("div");
+  el.className = `map-pin map-pin-${kind}`;
+  el.innerHTML = `<div class="map-pin-label"><small>${label}</small><strong title="${escapeHtml(text)}">${escapeHtml(text)}</strong></div><div class="map-pin-icon">${pinSvgs[kind]}</div>`;
+  return el;
+}
+
+function buildVehicleElement(vehicle) {
+  const el = document.createElement("div");
+  el.className = `map-vehicle vehicle-${vehicle}`;
+  el.innerHTML = `<span class="map-vehicle-ring"></span><span class="map-vehicle-badge"><span class="map-vehicle-icon">${vehicleSvgs[vehicle] || vehicleSvgs.truck}</span></span><span class="map-vehicle-tag"></span>`;
+  return el;
+}
+
+function applyStatusChrome(card, record, state) {
+  const { shipment, events } = record;
+  const statusText = statusLabels[shipment.status] || "Shipment update";
+  const latestEvent = events[events.length - 1];
+  const pill = card.querySelector(".status-pill");
+  if (pill) pill.textContent = statusText;
+  const heading = card.querySelector("[data-result-heading]");
+  if (heading) heading.textContent = latestEvent?.remark || statusText;
+  const badge = card.querySelector(".live-badge");
+  if (badge) badge.classList.toggle("is-moving", state.moving);
+  const steps = card.querySelector(".shipment-steps");
+  if (steps) steps.innerHTML = renderSteps(events);
+}
+
+function updateLiveTelemetryUI(card, state) {
+  const pct = Math.max(0, Math.min(100, state.percent));
+  const pctLabel = pct > 0 && pct < 100 ? pct.toFixed(1) : pct.toFixed(0);
+  const set = (selector, value) => {
+    const el = card.querySelector(selector);
+    if (el && el.textContent !== value) el.textContent = value;
+  };
+  const fill = card.querySelector("[data-progress-fill]");
+  if (fill) fill.style.width = `${pct}%`;
+  const pin = card.querySelector("[data-radar-pin]");
+  if (pin) pin.style.left = `${pct}%`;
+  const phaseEl = card.querySelector("[data-live-phase]");
+  if (phaseEl) phaseEl.dataset.phase = state.phase;
+  const phaseText = { moving: "On the move", paused: "Paused", delivered: "Delivered", arrived: "Arrived at destination", idle: "Awaiting departure" }[state.phase];
+  set("[data-live-phase-text]", state.phase === "paused" ? `Paused · ${state.stateNote.split(" · ")[0]}` : phaseText);
+  set("[data-progress-pct]", `${pctLabel}% of the journey`);
+  set("[data-live-covered]", `${state.coveredKm.toLocaleString(undefined, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} km`);
+  set("[data-live-remaining]", `${state.remainingKm.toLocaleString(undefined, { maximumFractionDigits: 1, minimumFractionDigits: 1 })} km`);
+  set("[data-live-speed]", `${state.speedKmh} km/h`);
+  set("[data-live-eta]", state.etaText);
+  set("[data-live-note]", state.stateNote);
+}
+
+async function mountLiveMap(card, record) {
   const mapEl = card.querySelector("[data-live-map]");
   const fallbackEl = card.querySelector("[data-map-fallback]");
+  const { shipment } = record;
   let distanceKm = null;
+  let disposed = false;
+  let frame = 0;
+  let pollTimer = 0;
+  let followTimer = 0;
 
-  const initialState = computeProgressState(shipment, events, distanceKm);
-  updateLiveTelemetryUI(card, initialState);
+  liveCleanups.push(() => {
+    disposed = true;
+    cancelAnimationFrame(frame);
+    clearInterval(pollTimer);
+    clearInterval(followTimer);
+  });
 
+  updateLiveTelemetryUI(card, computeProgressState(record, distanceKm));
+
+  let maps = null;
   let map = null;
   let originPos = null;
   let destPos = null;
-  let vehicleMarker = null;
+  let vehicleOverlay = null;
+  let vehicleEl = null;
   let traveledLine = null;
   let remainingLine = null;
+  let following = false;
+  let lastPos = null;
 
-  const maps = await loadGoogleMaps();
-  if (maps && mapEl) {
+  maps = await loadGoogleMaps();
+  if (maps && mapEl && !disposed) {
     const geocoder = new maps.Geocoder();
     const [o, d] = await Promise.all([
       geocodeAddress(geocoder, shipment.origin),
       geocodeAddress(geocoder, shipment.destination)
     ]);
-    if (o && d) {
-      originPos = o;
-      destPos = d;
-      distanceKm = Math.max(1, haversineKm(originPos, destPos));
-      const state = computeProgressState(shipment, events, distanceKm);
-      const currentPos = interpolatePoint(originPos, destPos, state.percent / 100);
+    if (o && d && !disposed) {
+      originPos = new maps.LatLng(o);
+      destPos = new maps.LatLng(d);
+      distanceKm = Math.max(1, haversineKm(o, d));
+      const state = computeProgressState(record, distanceKm);
 
       if (fallbackEl) fallbackEl.hidden = true;
       mapEl.hidden = false;
 
       map = new maps.Map(mapEl, {
-        center: currentPos,
-        zoom: 5,
-        mapTypeControl: false,
-        streetViewControl: false,
+        center: originPos,
+        zoom: 4,
+        disableDefaultUI: true,
         fullscreenControl: true,
-        styles: [
-          { featureType: "water", stylers: [{ color: "#d7e3ee" }] },
-          { featureType: "landscape", stylers: [{ color: "#f4f6f8" }] },
-          { featureType: "road", stylers: [{ color: "#dde4ec" }] }
-        ]
+        gestureHandling: "cooperative",
+        clickableIcons: false
       });
-
-      const bounds = new maps.LatLngBounds();
-      bounds.extend(originPos);
-      bounds.extend(destPos);
-      map.fitBounds(bounds, 48);
-
-      new maps.Marker({
-        position: originPos,
-        map,
-        title: `Origin: ${shipment.origin}`,
-        icon: {
-          path: maps.SymbolPath.CIRCLE,
-          scale: 7,
-          fillColor: "#071b32",
-          fillOpacity: 1,
-          strokeColor: "#ffffff",
-          strokeWeight: 2
-        }
-      });
-
-      new maps.Marker({
-        position: destPos,
-        map,
-        title: `Destination: ${shipment.destination}`,
-        icon: {
-          path: maps.SymbolPath.CIRCLE,
-          scale: 8,
-          fillColor: "#f3bd3e",
-          fillOpacity: 1,
-          strokeColor: "#071b32",
-          strokeWeight: 2
-        }
-      });
+      const fitRoute = () => {
+        const bounds = new maps.LatLngBounds();
+        bounds.extend(originPos);
+        bounds.extend(destPos);
+        map.fitBounds(bounds, { top: 90, right: 60, bottom: 60, left: 60 });
+      };
+      fitRoute();
 
       traveledLine = new maps.Polyline({
-        path: [originPos, currentPos],
+        path: [originPos, originPos],
         geodesic: true,
-        strokeColor: "#f3bd3e",
+        strokeColor: "#14234f",
         strokeOpacity: 1,
         strokeWeight: 4,
+        zIndex: 2,
         map
       });
-
       remainingLine = new maps.Polyline({
-        path: [currentPos, destPos],
+        path: [originPos, destPos],
         geodesic: true,
-        strokeColor: "#071b32",
-        strokeOpacity: 0.45,
-        strokeWeight: 2,
-        icons: [{
-          icon: { path: "M 0,-1 0,1", strokeOpacity: 0.7, scale: 3 },
-          offset: "0",
-          repeat: "14px"
-        }],
+        strokeOpacity: 0,
+        zIndex: 1,
+        icons: [{ icon: { path: "M 0,-1 0,1", strokeColor: "#6b7a90", strokeOpacity: 0.85, strokeWeight: 3, scale: 2.5 }, offset: "0", repeat: "12px" }],
         map
       });
 
-      const heading = maps.geometry?.spherical?.computeHeading
-        ? maps.geometry.spherical.computeHeading(new maps.LatLng(originPos), new maps.LatLng(destPos))
-        : 0;
+      makeHtmlOverlay(maps, o, buildPinElement("origin", "ORIGIN", shipment.origin)).setMap(map);
+      makeHtmlOverlay(maps, d, buildPinElement("destination", "DESTINATION", shipment.destination)).setMap(map);
+      vehicleEl = buildVehicleElement(state.vehicle);
+      vehicleOverlay = makeHtmlOverlay(maps, o, vehicleEl);
+      vehicleOverlay.setMap(map);
 
-      vehicleMarker = new maps.Marker({
-        position: currentPos,
-        map,
-        title: `${shipment.tracking_number} · ${state.stateNote}`,
-        icon: {
-          path: maps.SymbolPath.FORWARD_CLOSED_ARROW,
-          scale: 6,
-          fillColor: state.statusColor || "#071b32",
-          fillOpacity: 1,
-          strokeColor: "#f3bd3e",
-          strokeWeight: 2,
-          rotation: heading
-        },
-        zIndex: 999
-      });
+      const followBtn = document.createElement("button");
+      followBtn.type = "button";
+      followBtn.className = "map-control map-follow";
+      followBtn.textContent = "Follow package";
+      followBtn.setAttribute("aria-pressed", "false");
+      const setFollowing = (value) => {
+        following = value;
+        followBtn.classList.toggle("is-active", value);
+        followBtn.setAttribute("aria-pressed", String(value));
+        if (value && lastPos) {
+          if (map.getZoom() < 6) map.setZoom(6);
+          map.panTo(lastPos);
+        }
+      };
+      followBtn.addEventListener("click", () => setFollowing(!following));
+      map.addListener("dragstart", () => { if (following) setFollowing(false); });
+      map.controls[maps.ControlPosition.LEFT_BOTTOM].push(followBtn);
 
-      updateLiveTelemetryUI(card, state);
+      const fitBtn = document.createElement("button");
+      fitBtn.type = "button";
+      fitBtn.className = "map-control map-fit";
+      fitBtn.title = "Show whole route";
+      fitBtn.setAttribute("aria-label", "Show whole route");
+      fitBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M12 17v5M2 12h5M17 12h5M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      fitBtn.addEventListener("click", () => { setFollowing(false); fitRoute(); });
+      map.controls[maps.ControlPosition.RIGHT_BOTTOM].push(fitBtn);
+
+      followTimer = setInterval(() => {
+        if (following && lastPos && !document.hidden) map.panTo(lastPos);
+      }, 1000);
     }
   }
 
-  const updateTick = () => {
-    const state = computeProgressState(shipment, events, distanceKm);
-    updateLiveTelemetryUI(card, state);
-    if (map && originPos && destPos && vehicleMarker && traveledLine && remainingLine) {
-      const pos = interpolatePoint(originPos, destPos, state.percent / 100);
-      vehicleMarker.setPosition(pos);
-      vehicleMarker.setTitle(`${shipment.tracking_number} · ${state.stateNote}`);
-      traveledLine.setPath([originPos, pos]);
-      remainingLine.setPath([pos, destPos]);
-    }
+  const spherical = maps?.geometry?.spherical;
+  const pointAt = (f) => {
+    if (spherical) return spherical.interpolate(originPos, destPos, f);
+    return new maps.LatLng(
+      originPos.lat() + (destPos.lat() - originPos.lat()) * f,
+      originPos.lng() + (destPos.lng() - originPos.lng()) * f
+    );
+  };
+  const headingAt = (f) => {
+    const start = Math.max(0, Math.min(f, 0.999));
+    const a = pointAt(start);
+    const b = pointAt(start + 0.001);
+    if (spherical) return spherical.computeHeading(a, b);
+    return (Math.atan2(b.lng() - a.lng(), b.lat() - a.lat()) * 180) / Math.PI;
   };
 
-  if (activeMovingStatuses.has(shipment.status)) {
-    const timer = setInterval(updateTick, 1000);
-    liveTimers.push(timer);
-  }
+  let lastUiUpdate = 0;
+  let lastLineUpdate = 0;
+  let lastPhase = "";
+  if (disposed) return;
+  const render = (now) => {
+    if (disposed) return;
+    const state = computeProgressState(record, distanceKm);
+    if (now - lastUiUpdate > 250) {
+      updateLiveTelemetryUI(card, state);
+      lastUiUpdate = now;
+    }
+    if (vehicleOverlay && originPos && destPos) {
+      const pos = pointAt(state.fraction);
+      lastPos = pos;
+      vehicleOverlay.setPosition(pos);
+      if (lastPhase !== state.phase) {
+        vehicleEl.dataset.phase = state.phase;
+        const tag = vehicleEl.querySelector(".map-vehicle-tag");
+        tag.textContent = state.phase === "paused" ? (statusLabels[record.shipment.status] || "Paused") : "";
+        lastPhase = state.phase;
+      }
+      const heading = headingAt(state.fraction);
+      const icon = vehicleEl.querySelector(".map-vehicle-icon");
+      // Planes rotate to the flight heading; land and sea vehicles face left or right so they never drive upside down.
+      icon.style.transform = state.vehicle === "plane" ? `rotate(${heading}deg)` : (heading < 0 ? "scaleX(-1)" : "none");
+      if (now - lastLineUpdate > 120 || !state.moving) {
+        traveledLine.setPath([originPos, pos]);
+        remainingLine.setPath([pos, destPos]);
+        lastLineUpdate = now;
+      }
+    }
+    frame = requestAnimationFrame(render);
+  };
+  frame = requestAnimationFrame(render);
+
+  // Pick up status changes made in the admin dashboard while the page is open.
+  pollTimer = setInterval(async () => {
+    if (document.hidden) return;
+    try {
+      const data = await findShipment(shipment.tracking_number);
+      const prev = record.shipment;
+      const changed = prev.status !== data.shipment.status
+        || prev.moving_since !== data.shipment.moving_since
+        || Number(prev.transit_ms) !== Number(data.shipment.transit_ms)
+        || record.events.length !== data.events.length;
+      record.shipment = data.shipment;
+      record.events = data.events;
+      record.clockOffsetMs = clockOffsetFrom(data);
+      if (changed) applyStatusChrome(card, record, computeProgressState(record, distanceKm));
+    } catch { /* keep animating on the last known state */ }
+  }, 15000);
+}
+
+function clockOffsetFrom(data) {
+  const serverMs = Date.parse(data?.server_time || "");
+  return Number.isFinite(serverMs) ? serverMs - Date.now() : 0;
+}
+
+function renderSteps(events) {
+  return events.map((item) => `<li class="step-done"><span class="step-dot"></span><span><strong>${escapeHtml(statusLabels[item.status] || item.status)}</strong><small>${escapeHtml(item.location || "Location pending")} · ${escapeHtml(new Date(item.event_at).toLocaleString())}</small></span></li>`).join("");
 }
 
 function openReceiptModal(reference) {
@@ -548,7 +604,7 @@ async function findShipment(reference) {
 }
 
 function renderShipmentResult(reference, data) {
-  trackedRecords.set(reference, data);
+  trackedRecords.set(reference, { shipment: data.shipment, events: data.events, clockOffsetMs: clockOffsetFrom(data) });
   const { shipment, events } = data;
   const latestEvent = events[events.length - 1];
   const estimate = shipment.estimated_delivery
@@ -559,19 +615,12 @@ function renderShipmentResult(reference, data) {
   const isActive = activeMovingStatuses.has(shipment.status);
   return `<div class="tracking-result-card" data-shipment-card="${escapeHtml(reference)}">
     <div class="result-topline"><span class="result-label">TRACKING · ${escapeHtml(reference)}</span><span class="status-pill">${escapeHtml(currentStatus)}</span></div>
-    <h3>${escapeHtml(latestEvent?.remark || currentStatus)}</h3>
+    <h3 data-result-heading>${escapeHtml(latestEvent?.remark || currentStatus)}</h3>
     <p>${escapeHtml(latestEvent?.location || shipment.origin)} <span class="result-separator">/</span> ${shipment.status === "delivered" ? "Delivery completed" : `Estimated delivery: ${escapeHtml(estimate)}`}</p>
     <div class="live-tracker-box">
       <div class="live-tracker-head">
         <span class="live-badge ${isActive ? "is-moving" : ""}"><span class="live-dot"></span> ${escapeHtml(mode.label)}</span>
-        <strong class="live-pct" data-progress-pct>0%</strong>
-      </div>
-      <div class="live-progress-track"><div class="live-progress-fill" data-progress-fill></div></div>
-      <div class="live-telemetry">
-        <div><small>SPEED</small><strong data-live-speed>0 km/h</strong></div>
-        <div><small>DISTANCE</small><strong data-live-distance>—</strong></div>
-        <div><small>ETA</small><strong data-live-eta>—</strong></div>
-        <div><small>STATUS</small><strong data-live-note>${escapeHtml(currentStatus)}</strong></div>
+        <span class="live-note" data-live-note>${escapeHtml(currentStatus)}</span>
       </div>
       <div class="live-map-canvas" data-live-map hidden></div>
       <div class="live-map-fallback" data-map-fallback>
@@ -583,8 +632,19 @@ function renderShipmentResult(reference, data) {
         </div>
         <div class="radar-labels"><span>${escapeHtml(shipment.origin)}</span><span>${escapeHtml(shipment.destination)}</span></div>
       </div>
+      <div class="live-progress-row">
+        <span class="live-phase" data-live-phase data-phase="idle"><span class="live-phase-dot"></span><strong data-live-phase-text>—</strong></span>
+        <span class="live-pct" data-progress-pct>0% of the journey</span>
+      </div>
+      <div class="live-progress-track"><div class="live-progress-fill" data-progress-fill></div></div>
+      <div class="live-telemetry">
+        <div><small>COVERED</small><strong data-live-covered>—</strong></div>
+        <div><small>REMAINING</small><strong data-live-remaining>—</strong></div>
+        <div><small>SPEED</small><strong data-live-speed>0 km/h</strong></div>
+        <div><small>ARRIVES IN</small><strong data-live-eta>—</strong></div>
+      </div>
     </div>
-    <ol class="shipment-steps">${events.map((item) => `<li class="step-done"><span class="step-dot"></span><span><strong>${escapeHtml(statusLabels[item.status] || item.status)}</strong><small>${escapeHtml(item.location || "Location pending")} · ${escapeHtml(new Date(item.event_at).toLocaleString())}</small></span></li>`).join("")}</ol>
+    <ol class="shipment-steps">${renderSteps(events)}</ol>
     <div class="tracking-card-footer">
       <p class="tracking-route">Route: ${escapeHtml(shipment.origin)} → ${escapeHtml(shipment.destination)}</p>
       <button type="button" class="button button-navy button-sm" data-open-receipt="${escapeHtml(reference)}">View receipt / invoice</button>
@@ -625,7 +685,7 @@ document.querySelectorAll("[data-track-form]").forEach((form) => {
       outcomes.forEach((item) => {
         if (!item.data) return;
         const card = result.querySelector(`[data-shipment-card="${CSS.escape(item.reference)}"]`);
-        if (card) mountLiveMap(card, item.data.shipment, item.data.events);
+        if (card) mountLiveMap(card, trackedRecords.get(item.reference));
       });
       result.querySelectorAll("[data-open-receipt]").forEach((button) => {
         button.addEventListener("click", () => openReceiptModal(button.dataset.openReceipt));

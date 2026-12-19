@@ -698,20 +698,58 @@ h1, h2, h3 { font-family: var(--display); }
 }
 
 /* Live Tracking Map & Telemetry */
-.live-tracker-box { margin: 18px 0 20px; padding: 16px; border: 1px solid rgba(7,27,50,.12); background: #f8fafc; border-radius: 10px; }
-.live-tracker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.live-tracker-box { margin: 18px 0 20px; padding: 16px; border: 1px solid rgba(7,27,50,.12); background: #ffffff; border-radius: 14px; }
+.live-tracker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .live-badge { display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--navy); }
 .live-badge .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
 .live-badge.is-moving .live-dot { background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,.2); animation: pulse-dot 1.6s ease-in-out infinite; }
-@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .65; transform: scale(1.2); } }
-.live-pct { font: 800 18px/1 var(--display); color: var(--navy); }
-.live-progress-track { height: 8px; border-radius: 99px; background: rgba(7,27,50,.1); overflow: hidden; margin-bottom: 14px; }
-.live-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #071b32, #f3bd3e); border-radius: 99px; transition: width .8s ease; }
-.live-telemetry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-.live-telemetry > div { padding: 10px; background: #ffffff; border: 1px solid rgba(7,27,50,.08); border-radius: 8px; }
-.live-telemetry small { display: block; font: 700 9px/1 var(--sans); letter-spacing: .12em; color: var(--muted); margin-bottom: 5px; }
-.live-telemetry strong { display: block; font: 700 12px/1.25 var(--sans); color: var(--navy); }
-.live-map-canvas { width: 100%; height: 320px; border-radius: 8px; border: 1px solid rgba(7,27,50,.12); overflow: hidden; }
+.live-note { font: 600 12px/1.3 var(--sans); color: var(--muted); text-align: right; }
+.live-map-canvas { width: 100%; height: 440px; border-radius: 14px; border: 1px solid rgba(7,27,50,.1); overflow: hidden; }
+.live-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 10px; }
+.live-phase { display: inline-flex; align-items: center; gap: 9px; }
+.live-phase strong { font: 700 15px/1.2 var(--display); color: #14234f; }
+.live-phase-dot { width: 10px; height: 10px; border-radius: 50%; background: #94a3b8; flex: 0 0 auto; }
+.live-phase[data-phase="moving"] .live-phase-dot { background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,.18); animation: pulse-dot 1.6s ease-in-out infinite; }
+.live-phase[data-phase="paused"] .live-phase-dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,.18); }
+.live-phase[data-phase="delivered"] .live-phase-dot, .live-phase[data-phase="arrived"] .live-phase-dot { background: #14234f; }
+.live-pct { font: 500 14px/1 var(--sans); color: #4b5563; white-space: nowrap; }
+.live-progress-track { height: 7px; border-radius: 99px; background: #eceff3; overflow: hidden; margin-bottom: 16px; }
+.live-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #14234f, #e3001b); border-radius: 99px; transition: width .25s linear; }
+.live-telemetry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.live-telemetry > div { padding: 4px 0; }
+.live-telemetry small { display: block; font: 700 10px/1 var(--sans); letter-spacing: .12em; color: #8a94a3; margin-bottom: 7px; }
+.live-telemetry strong { display: block; font: 700 15px/1.25 var(--display); color: #14234f; font-variant-numeric: tabular-nums; }
+.map-pin { width: 0; height: 0; pointer-events: none; }
+.map-pin-icon { position: absolute; left: -20px; top: -52px; width: 40px; height: 52px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.map-pin-icon svg { width: 100%; height: 100%; display: block; }
+.map-pin-label { position: absolute; left: 0; bottom: 62px; transform: translateX(-50%); min-width: 76px; max-width: 240px; padding: 8px 14px 9px; background: #ffffff; border-radius: 10px; box-shadow: 0 6px 18px rgba(7,27,50,.22); text-align: center; white-space: nowrap; }
+.map-pin-label::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 12px; height: 12px; background: #ffffff; transform: translateX(-50%) rotate(45deg); }
+.map-pin-label small { display: block; font: 800 10px/1 var(--sans); letter-spacing: .14em; color: #14234f; }
+.map-pin-label strong { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; font: 700 14px/1.2 var(--sans); color: #14234f; }
+.map-pin-origin .map-pin-label { border-top: 3px solid #14234f; }
+.map-pin-destination .map-pin-label { border-top: 3px solid #e3001b; }
+.map-pin-destination .map-pin-label small { color: #e3001b; }
+.map-vehicle { width: 0; height: 0; z-index: 5; pointer-events: none; }
+.map-vehicle-badge { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: #16a34a; border: 3px solid #ffffff; box-shadow: 0 4px 12px rgba(7,27,50,.35); color: #ffffff; transition: background .3s ease; }
+.map-vehicle-icon { width: 28px; height: 28px; display: grid; place-items: center; transition: transform .4s ease; }
+.vehicle-plane .map-vehicle-icon { width: 26px; height: 26px; }
+.map-vehicle-icon svg { width: 100%; height: 100%; display: block; }
+.map-vehicle-ring { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; background: rgba(22,163,74,.35); animation: vehicle-ping 1.8s ease-out infinite; }
+.map-vehicle[data-phase="paused"] .map-vehicle-badge { background: #f59e0b; }
+.map-vehicle[data-phase="paused"] .map-vehicle-ring { background: rgba(245,158,11,.3); animation-duration: 3s; }
+.map-vehicle[data-phase="delivered"] .map-vehicle-badge, .map-vehicle[data-phase="arrived"] .map-vehicle-badge, .map-vehicle[data-phase="idle"] .map-vehicle-badge { background: #14234f; }
+.map-vehicle[data-phase="delivered"] .map-vehicle-ring, .map-vehicle[data-phase="arrived"] .map-vehicle-ring, .map-vehicle[data-phase="idle"] .map-vehicle-ring { display: none; }
+.map-vehicle-tag { position: absolute; left: 0; top: 30px; transform: translateX(-50%); padding: 4px 9px; border-radius: 99px; background: #f59e0b; color: #ffffff; font: 800 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 3px 8px rgba(7,27,50,.25); }
+.map-vehicle-tag:empty { display: none; }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes vehicle-ping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+.map-control { margin: 14px; border: 0; background: #ffffff; color: #14234f; box-shadow: 0 2px 8px rgba(7,27,50,.25); cursor: pointer; transition: background .2s ease, color .2s ease; }
+.map-follow { padding: 12px 18px; border-radius: 99px; font: 700 13px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.map-follow.is-active { background: #14234f; color: #ffffff; }
+.map-fit { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; }
+.map-fit svg { width: 24px; height: 24px; }
+.map-control:hover { background: #f1f4f8; }
+.map-follow.is-active:hover { background: #1d3170; }
 .live-map-fallback { padding: 18px 14px 12px; border-radius: 8px; background: #071b32; color: #ffffff; }
 .radar-route { position: relative; height: 22px; display: flex; align-items: center; margin: 4px 8px 8px; }
 .radar-line { width: 100%; height: 2px; background: repeating-linear-gradient(90deg, rgba(243,189,62,.85) 0 8px, transparent 8px 14px); }
@@ -754,7 +792,10 @@ h1, h2, h3 { font-family: var(--display); }
 .invoice-foot { margin: 16px 0 0; font-size: 12px; color: #64748b; text-align: center; }
 
 @media (max-width: 720px) {
-  .live-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .live-map-canvas { height: 340px; }
+  .map-pin-label { max-width: 150px; padding: 6px 10px 7px; }
+  .map-follow { padding: 10px 14px; font-size: 11px; }
   .invoice-grid { grid-template-columns: 1fr; }
   .invoice-head { flex-direction: column; }
   .invoice-meta { text-align: left; }

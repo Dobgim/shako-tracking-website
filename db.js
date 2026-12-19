@@ -11,6 +11,8 @@ let pgPool = null;
 let sqliteDb = null;
 let initPromise = null;
 
+const MOVING_STATUSES = ["picked_up", "departed_facility", "in_transit", "customs_cleared", "out_for_delivery"];
+
 function toPgPlaceholders(sql) {
   let index = 0;
   return sql.replace(/\?/g, () => `$${++index}`);
@@ -77,6 +79,8 @@ function getSqliteDb() {
       status TEXT NOT NULL DEFAULT 'booked',
       estimated_delivery TEXT NOT NULL DEFAULT '',
       remark TEXT NOT NULL DEFAULT '',
+      transit_ms INTEGER NOT NULL DEFAULT 0,
+      moving_since TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -92,6 +96,9 @@ function getSqliteDb() {
     CREATE INDEX IF NOT EXISTS idx_shipments_created ON shipments(created_at);
     CREATE INDEX IF NOT EXISTS idx_events_shipment ON shipment_events(shipment_id, event_at);
   `);
+  const columns = new Set(sqliteDb.prepare("PRAGMA table_info(shipments)").all().map((col) => col.name));
+  if (!columns.has("transit_ms")) sqliteDb.exec("ALTER TABLE shipments ADD COLUMN transit_ms INTEGER NOT NULL DEFAULT 0");
+  if (!columns.has("moving_since")) sqliteDb.exec("ALTER TABLE shipments ADD COLUMN moving_since TEXT NOT NULL DEFAULT ''");
   return sqliteDb;
 }
 
@@ -150,6 +157,8 @@ async function initSchemaAndAdmin() {
         status TEXT NOT NULL DEFAULT 'booked',
         estimated_delivery TEXT NOT NULL DEFAULT '',
         remark TEXT NOT NULL DEFAULT '',
+        transit_ms BIGINT NOT NULL DEFAULT 0,
+        moving_since TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
@@ -164,10 +173,18 @@ async function initSchemaAndAdmin() {
       CREATE INDEX IF NOT EXISTS idx_shipments_tracking ON shipments(tracking_number);
       CREATE INDEX IF NOT EXISTS idx_shipments_created ON shipments(created_at);
       CREATE INDEX IF NOT EXISTS idx_events_shipment ON shipment_events(shipment_id, event_at);
+      ALTER TABLE shipments ADD COLUMN IF NOT EXISTS transit_ms BIGINT NOT NULL DEFAULT 0;
+      ALTER TABLE shipments ADD COLUMN IF NOT EXISTS moving_since TEXT NOT NULL DEFAULT '';
     `);
   } else {
     getSqliteDb();
   }
+
+  // Shipments that were already moving before progress tracking existed start their clock from their last update.
+  await rawRun(
+    `UPDATE shipments SET moving_since = updated_at WHERE moving_since = '' AND status IN (${MOVING_STATUSES.map(() => "?").join(", ")})`,
+    MOVING_STATUSES
+  );
 
   const row = await rawGet("SELECT COUNT(*) AS count FROM admins");
   if (Number(row?.count || 0) > 0) return;
@@ -264,6 +281,7 @@ function close() {
 
 module.exports = {
   isPostgres,
+  MOVING_STATUSES,
   engine: isPostgres ? "postgres" : "sqlite",
   ensureReady,
   get,
