@@ -1134,33 +1134,30 @@ h1, h2, h3 { font-family: var(--display); }
 .cfx-photo-host, .cfx-photo-wrap { position: relative; overflow: hidden; }
 .cfx-watermark {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 14px;
+  left: 14px;
   z-index: 4;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 6px;
-  background: rgba(7, 27, 50, 0.78);
-  border: 1px solid rgba(243, 189, 62, 0.55);
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 8px;
+  background: rgba(7, 27, 50, 0.86);
+  border: 1px solid rgba(243, 189, 62, 0.6);
   color: #ffffff;
-  font: 700 9px/1 var(--sans);
-  letter-spacing: 0.12em;
+  font: 800 11px/1 var(--display);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  backdrop-filter: blur(4px);
+  white-space: nowrap;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   pointer-events: none;
   user-select: none;
-  box-shadow: 0 4px 12px rgba(7, 27, 50, 0.28);
+  box-shadow: 0 6px 16px rgba(7, 27, 50, 0.32);
 }
-.cfx-watermark::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--yellow);
-  flex-shrink: 0;
-}
+.cfx-watermark b { color: var(--yellow); font-weight: 800; }
+.cfx-watermark-mark { width: 24px; height: 24px; flex: 0 0 auto; padding: 3px; border-radius: 6px; background: #0c2745; color: var(--yellow); }
 @media (max-width: 560px) {
-  .cfx-watermark { top: 8px; left: 8px; padding: 4px 8px; font-size: 8px; letter-spacing: 0.08em; }
+  .cfx-watermark { top: 10px; left: 10px; gap: 6px; padding: 5px 10px 5px 5px; font-size: 10px; letter-spacing: 0.08em; }
+  .cfx-watermark-mark { width: 20px; height: 20px; }
 }

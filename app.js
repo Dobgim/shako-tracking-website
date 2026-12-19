@@ -921,7 +921,7 @@ function applyImageBrandWatermarks() {
     const badge = document.createElement("span");
     badge.className = "cfx-watermark";
     badge.setAttribute("aria-hidden", "true");
-    badge.textContent = "CONTINENTAL FREIGHT XPRESS";
+    badge.innerHTML = `<svg class="cfx-watermark-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/icons.svg#brandmark"></use></svg><span>CONTINENTAL <b>FREIGHT XPRESS</b></span>`;
     container.appendChild(badge);
   });
 }
