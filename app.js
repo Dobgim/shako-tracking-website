@@ -604,6 +604,13 @@ document.querySelectorAll("[data-track-form]").forEach((form) => {
       location.href = `tracking.html?number=${encodeURIComponent(refs.join(","))}`;
       return;
     }
+    // Keep the reference in the address bar so the link can be copied and shared.
+    try {
+      const shareUrl = new URL(location.href);
+      shareUrl.searchParams.set("number", refs.join(","));
+      shareUrl.hash = "";
+      history.replaceState(null, "", shareUrl);
+    } catch { /* address bar update is optional */ }
     if (feedback) feedback.textContent = "Looking up your shipment…";
     clearLiveTimers();
     trackedRecords.clear();
@@ -639,7 +646,7 @@ document.querySelectorAll("[data-track-form]").forEach((form) => {
 });
 
 const pendingRefs = new URLSearchParams(location.search).get("number");
-if (pendingRefs && currentPage === "tracking.html") {
+if (pendingRefs && document.querySelector("[data-tracking-result]")) {
   const trackingInput = document.querySelector("#tracking-number");
   if (trackingInput) {
     trackingInput.value = pendingRefs;
