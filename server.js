@@ -33,6 +33,18 @@ const allowedStatuses = new Set([
   "cancelled"
 ]);
 const allowedPaymentStatuses = new Set(["pending", "paid", "refunded", "not_required"]);
+const allowedDistanceBands = new Set(["", "local", "regional", "national", "international"]);
+
+function normalizeFlag(value) {
+  if (value === true || value === 1) return 1;
+  if (typeof value === "string") return ["1", "true", "yes", "on"].includes(value.trim().toLowerCase()) ? 1 : 0;
+  return 0;
+}
+
+function optionalCm(value, label) {
+  return value === "" || value === undefined || value === null ? null : normalizeNumber(value, label, { min: 0, max: 100000 });
+}
+
 const allowedShipmentTypes = new Set(["parcel", "pallet", "container", "ocean_freight", "air_freight", "road_freight", "rail_freight", "specialist"]);
 const loginAttempts = new Map();
 const contactAttempts = new Map();
@@ -229,6 +241,7 @@ function shipmentInput(body) {
   if (!allowedStatuses.has(status)) fail(400, "Select a valid shipment status.");
   if (!allowedPaymentStatuses.has(paymentStatus)) fail(400, "Select a valid payment status.");
   if (!allowedShipmentTypes.has(shipmentType)) fail(400, "Select a valid shipping product.");
+  if (body.distanceBand && !allowedDistanceBands.has(String(body.distanceBand))) fail(400, "Select a valid distance.");
   if (!/^[A-Z]{3}$/.test(currency)) fail(400, "Currency must be a three-letter code.");
 
   return {
@@ -246,6 +259,14 @@ function shipmentInput(body) {
     packageDescription: normalizeText(body.packageDescription, "Package description", 1000, true),
     packageWeight: body.packageWeight === "" || body.packageWeight === undefined ? null : normalizeNumber(body.packageWeight, "Package weight", { min: 0, max: 1000000 }),
     packageDimensions: normalizeText(body.packageDimensions, "Package dimensions", 100),
+    distanceBand: normalizeText(body.distanceBand, "Distance", 20),
+    packageLength: optionalCm(body.packageLength, "Length"),
+    packageWidth: optionalCm(body.packageWidth, "Width"),
+    packageHeight: optionalCm(body.packageHeight, "Height"),
+    fragile: normalizeFlag(body.fragile),
+    expressDelivery: normalizeFlag(body.expressDelivery),
+    insurance: normalizeFlag(body.insurance),
+    packaging: normalizeFlag(body.packaging),
     quantity: normalizeNumber(body.quantity, "Package count", { min: 1, max: 10000, integer: true, defaultValue: 1 }),
     shippingFee: normalizeNumber(body.shippingFee, "Shipping fee", { min: 0, max: 99999999, defaultValue: 0 }),
     currency,
@@ -267,6 +288,9 @@ async function listShipments() {
 
 async function shipmentCreate(body) {
   const input = shipmentInput(body);
+  if (!input.packageDimensions && (input.packageLength || input.packageWidth || input.packageHeight)) {
+    input.packageDimensions = [input.packageLength, input.packageWidth, input.packageHeight].map((v) => (v ? String(v) : "—")).join(" × ") + " cm";
+  }
   const now = new Date().toISOString();
   let trackingNumber = "";
   let orderReference = input.orderReference;
@@ -295,14 +319,17 @@ async function shipmentCreate(body) {
         tracking_number, order_reference, sender_name, sender_email, sender_phone, sender_address,
         receiver_name, receiver_email, receiver_phone, receiver_address, origin, destination,
         shipment_type, package_description, package_weight, package_dimensions, quantity, shipping_fee,
-        currency, payment_status, status, estimated_delivery, remark, transit_ms, moving_since, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        currency, payment_status, status, estimated_delivery, remark, transit_ms, moving_since, created_at, updated_at,
+        distance_band, package_length, package_width, package_height, fragile, express_delivery, insurance, packaging
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       trackingNumber, orderReference, input.senderName, input.senderEmail, input.senderPhone, input.senderAddress,
       input.receiverName, input.receiverEmail, input.receiverPhone, input.receiverAddress, input.origin, input.destination,
       input.shipmentType, input.packageDescription, input.packageWeight, input.packageDimensions, input.quantity, input.shippingFee,
       input.currency, input.paymentStatus, input.status, input.estimatedDelivery, input.remark,
-      0, movingStatuses.has(input.status) ? now : "", now, now
+      0, movingStatuses.has(input.status) ? now : "", now, now,
+      input.distanceBand, input.packageLength, input.packageWidth, input.packageHeight,
+      input.fragile, input.expressDelivery, input.insurance, input.packaging
     ]);
     await db.run(`
       INSERT INTO shipment_events (shipment_id, status, location, remark, event_at)
@@ -421,6 +448,8 @@ async function handleApi(request, response, url) {
              sender_name, sender_email, sender_phone, sender_address,
              receiver_name, receiver_email, receiver_phone, receiver_address,
              package_description, package_weight, package_dimensions, quantity,
+             distance_band, package_length, package_width, package_height,
+             fragile, express_delivery, insurance, packaging,
              shipping_fee, currency, payment_status, status, estimated_delivery,
              transit_ms, moving_since, created_at, updated_at
       FROM shipments WHERE tracking_number = ?

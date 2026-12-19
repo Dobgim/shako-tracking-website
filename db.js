@@ -11,6 +11,18 @@ let pgPool = null;
 let sqliteDb = null;
 let initPromise = null;
 
+// Columns added after the first release. Each entry: [name, SQLite type, Postgres type].
+const EXTRA_SHIPMENT_COLUMNS = [
+  ["distance_band", "TEXT NOT NULL DEFAULT ''", "TEXT NOT NULL DEFAULT ''"],
+  ["package_length", "REAL", "DOUBLE PRECISION"],
+  ["package_width", "REAL", "DOUBLE PRECISION"],
+  ["package_height", "REAL", "DOUBLE PRECISION"],
+  ["fragile", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"],
+  ["express_delivery", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"],
+  ["insurance", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"],
+  ["packaging", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"]
+];
+
 const MOVING_STATUSES = ["picked_up", "departed_facility", "in_transit", "customs_cleared", "out_for_delivery"];
 
 function toPgPlaceholders(sql) {
@@ -99,6 +111,9 @@ function getSqliteDb() {
   const columns = new Set(sqliteDb.prepare("PRAGMA table_info(shipments)").all().map((col) => col.name));
   if (!columns.has("transit_ms")) sqliteDb.exec("ALTER TABLE shipments ADD COLUMN transit_ms INTEGER NOT NULL DEFAULT 0");
   if (!columns.has("moving_since")) sqliteDb.exec("ALTER TABLE shipments ADD COLUMN moving_since TEXT NOT NULL DEFAULT ''");
+  for (const [name, sqliteType] of EXTRA_SHIPMENT_COLUMNS) {
+    if (!columns.has(name)) sqliteDb.exec(`ALTER TABLE shipments ADD COLUMN ${name} ${sqliteType}`);
+  }
   return sqliteDb;
 }
 
@@ -176,6 +191,7 @@ async function initSchemaAndAdmin() {
       ALTER TABLE shipments ADD COLUMN IF NOT EXISTS transit_ms BIGINT NOT NULL DEFAULT 0;
       ALTER TABLE shipments ADD COLUMN IF NOT EXISTS moving_since TEXT NOT NULL DEFAULT '';
     `);
+    await pool.query(EXTRA_SHIPMENT_COLUMNS.map(([name, , pgType]) => `ALTER TABLE shipments ADD COLUMN IF NOT EXISTS ${name} ${pgType};`).join("\n"));
   } else {
     getSqliteDb();
   }

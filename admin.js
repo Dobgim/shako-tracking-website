@@ -151,6 +151,14 @@ function filterShipments() {
   renderRows(matching, document.querySelector("[data-shipment-rows]"), 7);
 }
 
+const distanceLabels = { local: "Local (under 50 km)", regional: "Regional (50–500 km)", national: "National (500–1,500 km)", international: "International (1,500 km+)" };
+function distanceLabel(band) {
+  return distanceLabels[band] || "—";
+}
+function serviceList(shipment) {
+  return [Number(shipment.express_delivery) && "Express delivery", Number(shipment.insurance) && "Insurance", Number(shipment.packaging) && "Packaging"].filter(Boolean).join(", ");
+}
+
 function renderParty(title, entries) {
   return `<article class="admin-party-card"><h3>${title}</h3><dl>${entries.map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value || "—")}</dd></div>`).join("")}</dl></article>`;
 }
@@ -165,7 +173,7 @@ async function openShipment(id) {
     document.querySelector("[data-shipment-parties]").innerHTML = [
       renderParty("Sender", [["Name", shipment.sender_name], ["Email", shipment.sender_email], ["Phone", shipment.sender_phone], ["Pickup address", shipment.sender_address]]),
       renderParty("Receiver", [["Name", shipment.receiver_name], ["Email", shipment.receiver_email], ["Phone", shipment.receiver_phone], ["Delivery address", shipment.receiver_address]]),
-      renderParty("Package & order", [["Product", titleCase(shipment.shipment_type)], ["Description", shipment.package_description], ["Weight", shipment.package_weight ? `${shipment.package_weight} kg` : "—"], ["Dimensions", shipment.package_dimensions], ["Quantity", shipment.quantity], ["Order reference", shipment.order_reference], ["Shipping fee", `${shipment.currency} ${Number(shipment.shipping_fee).toFixed(2)}`], ["Payment", titleCase(shipment.payment_status)]]),
+      renderParty("Package & order", [["Product", titleCase(shipment.shipment_type)], ["Description", shipment.package_description], ["Weight", shipment.package_weight ? `${shipment.package_weight} kg` : "—"], ["Dimensions", shipment.package_dimensions], ["Distance", distanceLabel(shipment.distance_band)], ["Fragile", Number(shipment.fragile) ? "Yes" : "No"], ["Services", serviceList(shipment) || "None"], ["Quantity", shipment.quantity], ["Order reference", shipment.order_reference], ["Shipping fee", `${shipment.currency} ${Number(shipment.shipping_fee).toFixed(2)}`], ["Payment", titleCase(shipment.payment_status)]]),
       renderParty("Tracking history", events.map((item) => [formatDate(item.event_at), `${titleCase(item.status)}${item.location ? ` · ${item.location}` : ""}${item.remark ? ` — ${item.remark}` : ""}`]))
     ].join("");
 
@@ -339,4 +347,64 @@ api("/api/admin/session").then((data) => {
   return loadDashboard();
 }).catch((error) => {
   showLogin(error.status === 401 ? "" : `Could not connect to the admin service: ${error.message}`);
+});
+
+// ── Shipping cost calculator ───────────────────────────────────────────────
+// Rates are in US dollars; edit them to match your real prices. Other currencies use the approximate
+// conversion factors below (update them when exchange rates move).
+const pricing = {
+  distance: {
+    local: { base: 5, perKg: 0.8 },
+    regional: { base: 12, perKg: 1.2 },
+    national: { base: 25, perKg: 2 },
+    international: { base: 45, perKg: 4.5 }
+  },
+  modeFactor: { air_freight: 1.6, ocean_freight: 0.7, container: 0.7, rail_freight: 0.8, road_freight: 1, parcel: 1, pallet: 1, specialist: 1.3 },
+  volumetricDivisor: 5000, // cm³ per kg
+  expressSurcharge: 0.35, // +35%
+  fragileSurcharge: 0.15, // +15%
+  insuranceRate: 0.03, // 3% of the freight charge, minimum below
+  insuranceMinimum: 5,
+  packagingPerPiece: 6,
+  currencyFactor: { USD: 1, EUR: 0.92, GBP: 0.79, CAD: 1.37, XAF: 605 }
+};
+
+function calculateShippingCost(values) {
+  const band = pricing.distance[values.distanceBand];
+  if (!band) return { error: "Select a distance first." };
+  const weight = Number(values.packageWeight) || 0;
+  const [l, w, h] = [values.packageLength, values.packageWidth, values.packageHeight].map((v) => Number(v) || 0);
+  const pieces = Math.max(1, Number(values.quantity) || 1);
+  const volumetric = l && w && h ? (l * w * h * pieces) / pricing.volumetricDivisor : 0;
+  const chargeable = Math.max(weight, volumetric);
+  if (!chargeable) return { error: "Enter the weight or all three dimensions." };
+  const mode = pricing.modeFactor[values.shipmentType] ?? 1;
+  const freight = (band.base + band.perKg * chargeable) * mode;
+  const lines = [[`Freight (${chargeable.toFixed(1)} kg chargeable${volumetric > weight ? ", by volume" : ""})`, freight]];
+  if (values.expressDelivery) lines.push(["Express delivery", freight * pricing.expressSurcharge]);
+  if (values.fragile === "yes") lines.push(["Fragile handling", freight * pricing.fragileSurcharge]);
+  if (values.insurance) lines.push(["Insurance", Math.max(pricing.insuranceMinimum, freight * pricing.insuranceRate)]);
+  if (values.packaging) lines.push([`Packaging (${pieces} pc)`, pricing.packagingPerPiece * pieces]);
+  const factor = pricing.currencyFactor[values.currency] || 1;
+  const converted = lines.map(([label, amount]) => [label, amount * factor]);
+  const total = converted.reduce((sum, [, amount]) => sum + amount, 0);
+  return { total, lines: converted };
+}
+
+document.querySelector("[data-calc-cost]")?.addEventListener("click", () => {
+  const form = document.querySelector("[data-create-form]");
+  const values = Object.fromEntries(new FormData(form));
+  const totalEl = document.querySelector("[data-cost-total]");
+  const breakdownEl = document.querySelector("[data-cost-breakdown]");
+  const result = calculateShippingCost(values);
+  if (result.error) {
+    totalEl.textContent = "—";
+    breakdownEl.textContent = result.error;
+    return;
+  }
+  const currency = values.currency || "USD";
+  const fmt = (n) => `${currency} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  totalEl.textContent = fmt(result.total);
+  breakdownEl.textContent = result.lines.map(([label, amount]) => `${label}: ${fmt(amount)}`).join(" · ");
+  form.elements.shippingFee.value = result.total.toFixed(2);
 });

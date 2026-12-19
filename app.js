@@ -643,6 +643,44 @@ const milestoneIndex = {
 };
 const attentionStatuses = new Set(["on_hold", "awaiting_payment", "delayed", "exception", "delivery_attempted", "cancelled", "returned_to_sender"]);
 
+const trackingDistanceLabels = { local: "Local · under 50 km", regional: "Regional · 50–500 km", national: "National · 500–1,500 km", international: "International · 1,500 km+" };
+
+function renderPackageDetails(shipment) {
+  const num = (v) => (v === null || v === undefined || v === "" ? 0 : Number(v));
+  const dims = [num(shipment.package_length), num(shipment.package_width), num(shipment.package_height)];
+  let size = shipment.package_dimensions || "";
+  if (dims.some(Boolean)) {
+    const parts = [];
+    if (dims[0]) parts.push(`L ${dims[0]}`);
+    if (dims[1]) parts.push(`W ${dims[1]}`);
+    if (dims[2]) parts.push(`H ${dims[2]}`);
+    size = `${parts.join(" × ")} cm`;
+  }
+  const items = [
+    ["Distance", trackingDistanceLabels[shipment.distance_band] || "—"],
+    ["Weight", num(shipment.package_weight) ? `${num(shipment.package_weight)} kg` : "—"],
+    ["Size", size || "—"],
+    ["Pieces", String(shipment.quantity || 1)]
+  ];
+  const fragile = Number(shipment.fragile) === 1;
+  const services = [
+    ["Express delivery", Number(shipment.express_delivery) === 1],
+    ["Insurance", Number(shipment.insurance) === 1],
+    ["Packaging", Number(shipment.packaging) === 1]
+  ];
+  const fee = Number(shipment.shipping_fee || 0);
+  return `
+    <p class="summary-section-label">Package & services</p>
+    <div class="summary-package">
+      ${items.map(([label, value]) => `<div><small>${label}</small><strong>${escapeHtml(value)}</strong></div>`).join("")}
+    </div>
+    <div class="summary-flags">
+      <span class="summary-flag ${fragile ? "is-warning" : "is-off"}">${fragile ? "⚠ Fragile — handle with care" : "Not fragile"}</span>
+      ${services.map(([label, on]) => `<span class="summary-flag ${on ? "is-on" : "is-off"}">${on ? "✓" : "–"} ${label}</span>`).join("")}
+    </div>
+    ${fee > 0 ? `<div class="summary-cost"><small>Shipping cost</small><strong>${escapeHtml(shipment.currency || "USD")} ${fee.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong><span>${escapeHtml(String(shipment.payment_status || "pending").replaceAll("_", " "))}</span></div>` : ""}`;
+}
+
 function renderShipmentSummary(shipment) {
   const status = statusLabels[shipment.status] || shipment.status;
   const mode = getShipmentMode(shipment.shipment_type);
@@ -671,6 +709,7 @@ function renderShipmentSummary(shipment) {
       <div><small>Sender</small><strong>${escapeHtml(shipment.sender_name || "—")}</strong></div>
       <div><small>Receiver</small><strong>${escapeHtml(shipment.receiver_name || "—")}</strong></div>
     </div>
+    ${renderPackageDetails(shipment)}
     <div class="summary-eta">
       <div><small>${shipment.status === "delivered" ? "Status" : "Estimated delivery"}</small><strong>${escapeHtml(estimate)}</strong></div>
       <span class="summary-mode">→ ${escapeHtml(mode.label)}</span>
