@@ -4,7 +4,7 @@ const siteInfo = {
   email: "info@continentalfreightxpress.com",
   phone: "",
   whatsapp: "",
-  address: "",
+  address: "350 Fifth Avenue, Suite 4210, New York, NY 10118",
   hours: "Mon–Fri · 08:00–18:00"
 };
 
