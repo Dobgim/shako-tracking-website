@@ -926,7 +926,20 @@ function applyImageBrandWatermarks() {
   });
 }
 
+// Background photos (home slideshow, page headers, call-to-action band) get the badge in their top-right corner.
+function applyBackgroundBrandWatermarks() {
+  document.querySelectorAll(".hero, .page-hero, .bottom-cta").forEach((section) => {
+    if (section.querySelector(":scope > .cfx-watermark")) return;
+    const badge = document.createElement("span");
+    badge.className = "cfx-watermark cfx-watermark--corner";
+    badge.setAttribute("aria-hidden", "true");
+    badge.innerHTML = `<svg class="cfx-watermark-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/icons.svg#brandmark"></use></svg><span>CONTINENTAL <b>FREIGHT XPRESS</b></span>`;
+    section.appendChild(badge);
+  });
+}
+
 applyImageBrandWatermarks();
+applyBackgroundBrandWatermarks();
 window.addEventListener("load", applyImageBrandWatermarks);
 
 const revealObserver = "IntersectionObserver" in window
