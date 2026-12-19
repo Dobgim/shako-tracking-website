@@ -200,7 +200,7 @@ h1, h2, h3 { font-family: var(--display); }
 .about-value-copy .benefit-icon { margin-bottom: 15px; }
 .about-value-copy h3 { margin: 0 0 8px; color: var(--navy); font-size: 17px; }
 .about-value-copy p { margin: 0; color: var(--muted); font-size: 11px; }
-.about-hero { background-image: url("assets/cfx-warehouse.jpg"); }
+.about-hero { background-image: url("assets/cfx-hero-dispatch.jpg"); }
 .about-story { display: grid; grid-template-columns: .95fr 1.05fr; align-items: center; gap: clamp(40px, 7vw, 85px); }
 .about-story-image { position: relative; min-height: 470px; overflow: hidden; }
 .about-story-image img { height: 470px; object-fit: cover; }
@@ -255,13 +255,13 @@ h1, h2, h3 { font-family: var(--display); }
 .page-hero h1 { font-size: clamp(48px, 6vw, 72px); }
 .page-hero-content > p:not(.eyebrow) { max-width: 500px; margin: 18px 0 23px; color: #d1dce5; font-size: 14px; }
 .page-hero-content .button { margin-top: 4px; }
-.services-hero { background-image: url("assets/cfx-warehouse.jpg"); }
-.tracking-hero { background-image: url("assets/cfx-parcels.jpg"); }
-.membership-hero { background-image: url("assets/cfx-warehouse.jpg"); }
-.policy-hero { background-image: url("assets/cfx-ocean.jpg"); }
+.services-hero { background-image: url("assets/cfx-hero-tarmac.jpg"); }
+.tracking-hero { background-image: url("assets/cfx-hero-sorting.jpg"); }
+.membership-hero { background-image: url("assets/cfx-hero-van.jpg"); }
+.policy-hero { background-image: url("assets/cfx-hero-port.jpg"); }
 .contact-hero { background-image: url("assets/cfx-warehouse.jpg"); }
 .page-hero .hero-shade { background: linear-gradient(90deg, rgba(5,20,37,.88) 0%, rgba(5,20,37,.64) 48%, rgba(5,20,37,.2) 100%); }
-.faq-hero { background-image: url("assets/cfx-warehouse.jpg"); }
+.faq-hero { background-image: url("assets/cfx-rail.jpg"); }
 .faq-page { background: var(--paper); }
 .faq-page-layout { display: grid; grid-template-columns: minmax(260px, .7fr) minmax(0, 1.3fr); align-items: start; gap: clamp(35px, 6vw, 75px); }
 .faq-page-aside { position: sticky; top: 125px; }
