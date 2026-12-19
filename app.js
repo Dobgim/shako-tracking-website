@@ -888,6 +888,47 @@ if (teamData) {
   }
 }
 
+// Brand watermark badge on every content photo (vehicles, packages, warehouses, team, etc.)
+function applyImageBrandWatermarks() {
+  document.querySelectorAll("main img").forEach((img) => {
+    const src = img.getAttribute("src") || "";
+    if (
+      img.dataset.cfxBranded === "1" ||
+      img.classList.contains("invoice-logo") ||
+      /logo|favicon|icons\.svg|share-card/i.test(src) ||
+      img.closest(".live-map-canvas, .mock-map-canvas, .invoice-modal, .brand, .brand-mark")
+    ) {
+      return;
+    }
+    img.dataset.cfxBranded = "1";
+    const parent = img.parentElement;
+    if (!parent) return;
+
+    const tagName = parent.tagName.toLowerCase();
+    let container = parent;
+    if (["section", "main", "body"].includes(tagName)) {
+      const wrap = document.createElement("div");
+      wrap.className = "cfx-photo-wrap";
+      parent.insertBefore(wrap, img);
+      wrap.appendChild(img);
+      container = wrap;
+    } else if (!parent.querySelector(":scope > .cfx-watermark")) {
+      const computedPos = window.getComputedStyle(parent).position;
+      if (computedPos === "static") parent.classList.add("cfx-photo-host");
+    }
+
+    if (container.querySelector(":scope > .cfx-watermark")) return;
+    const badge = document.createElement("span");
+    badge.className = "cfx-watermark";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = "CONTINENTAL FREIGHT XPRESS";
+    container.appendChild(badge);
+  });
+}
+
+applyImageBrandWatermarks();
+window.addEventListener("load", applyImageBrandWatermarks);
+
 const revealObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
