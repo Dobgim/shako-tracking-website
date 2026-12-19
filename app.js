@@ -927,60 +927,6 @@ if (teamData) {
   }
 }
 
-// Brand watermark badge on every content photo (vehicles, packages, warehouses, team, etc.)
-function applyImageBrandWatermarks() {
-  document.querySelectorAll("main img").forEach((img) => {
-    const src = img.getAttribute("src") || "";
-    if (
-      img.dataset.cfxBranded === "1" ||
-      img.classList.contains("invoice-logo") ||
-      /logo|favicon|icons\.svg|share-card/i.test(src) ||
-      img.closest(".live-map-canvas, .mock-map-canvas, .invoice-modal, .brand, .brand-mark")
-    ) {
-      return;
-    }
-    img.dataset.cfxBranded = "1";
-    const parent = img.parentElement;
-    if (!parent) return;
-
-    const tagName = parent.tagName.toLowerCase();
-    let container = parent;
-    if (["section", "main", "body"].includes(tagName)) {
-      const wrap = document.createElement("div");
-      wrap.className = "cfx-photo-wrap";
-      parent.insertBefore(wrap, img);
-      wrap.appendChild(img);
-      container = wrap;
-    } else if (!parent.querySelector(":scope > .cfx-watermark")) {
-      const computedPos = window.getComputedStyle(parent).position;
-      if (computedPos === "static") parent.classList.add("cfx-photo-host");
-    }
-
-    if (container.querySelector(":scope > .cfx-watermark")) return;
-    const badge = document.createElement("span");
-    badge.className = "cfx-watermark";
-    badge.setAttribute("aria-hidden", "true");
-    badge.innerHTML = `<svg class="cfx-watermark-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/icons.svg#brandmark"></use></svg><span>CONTINENTAL <b>FREIGHT XPRESS</b></span>`;
-    container.appendChild(badge);
-  });
-}
-
-// Background photos (home slideshow, page headers, call-to-action band) get the badge in their top-right corner.
-function applyBackgroundBrandWatermarks() {
-  document.querySelectorAll(".hero, .page-hero, .bottom-cta").forEach((section) => {
-    if (section.querySelector(":scope > .cfx-watermark")) return;
-    const badge = document.createElement("span");
-    badge.className = "cfx-watermark cfx-watermark--corner";
-    badge.setAttribute("aria-hidden", "true");
-    badge.innerHTML = `<svg class="cfx-watermark-mark" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/icons.svg#brandmark"></use></svg><span>CONTINENTAL <b>FREIGHT XPRESS</b></span>`;
-    section.appendChild(badge);
-  });
-}
-
-applyImageBrandWatermarks();
-applyBackgroundBrandWatermarks();
-window.addEventListener("load", applyImageBrandWatermarks);
-
 const revealObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
