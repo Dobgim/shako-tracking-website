@@ -14,7 +14,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="alternate icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="manifest" href="assets/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css"><script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css"><script src="assets/team.js" defer></script><script src="app.js" defer></script>
 </head>
 <body>
   <div data-site-header></div>
@@ -54,7 +54,12 @@
       </div>
     </section>
 
-    <section class="about-cta">
+    <section class="section founder-section" id="founder" data-founder-section hidden><div class="container" data-founder-root></div></section>
+  <section class="section team-section" id="team" data-team-section hidden><div class="container">
+    <div class="section-heading centered-heading"><p class="eyebrow"><span class="eyebrow-line"></span> THE PEOPLE BEHIND YOUR SHIPMENTS</p><h2>Meet the team.</h2><p>Real people who plan, track and look after every shipment, from booking to final delivery.</p></div>
+    <div class="team-grid" data-team-root></div>
+  </div></section>
+  <section class="about-cta">
       <div class="container about-cta-inner">
         <div><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> LET’S MOVE SOMETHING FORWARD</p><h2>Tell us what you need to ship.</h2><p>We’ll help you explore the right service for your cargo, timing and destination.</p></div>
         <a class="button button-yellow" href="contact.html">Talk to our team <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>

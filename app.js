@@ -835,6 +835,59 @@ function escapeHtml(value) {
   })[character]);
 }
 
+// About page: founder's message and team, from assets/team.js. Hidden until real details are filled in.
+function initialsOf(name) {
+  return String(name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+}
+
+function teamPhoto(person, className) {
+  const alt = `${person.name}, ${person.role || "team member"}`;
+  return person.photo
+    ? `<img class="${className}" src="${escapeHtml(person.photo)}" alt="${escapeHtml(alt)}" loading="lazy">`
+    : `<span class="${className} team-initials" role="img" aria-label="${escapeHtml(alt)}">${escapeHtml(initialsOf(person.name))}</span>`;
+}
+
+const teamData = window.CFX_TEAM;
+if (teamData) {
+  const founder = teamData.founder || {};
+  const founderRoot = document.querySelector("[data-founder-root]");
+  if (founderRoot && founder.name && founder.message) {
+    const paragraphs = String(founder.message).split(/\n{2,}/).map((p) => `<p>${escapeHtml(p.trim())}</p>`).join("");
+    founderRoot.innerHTML = `<div class="founder-layout">
+      <div class="founder-photo-wrap">${teamPhoto({ ...founder, role: founder.role || "Founder" }, "founder-photo")}<span class="founder-badge">${escapeHtml(founder.role || "Founder")}</span></div>
+      <div class="founder-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A MESSAGE FROM OUR FOUNDER</p>
+        <svg class="founder-quote-mark" viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36V22C0 9.6 6.4 2.3 19.2 0l2 5.2C14 7.4 10.6 11.6 10.4 18H20v18Zm27 0V22C27 9.6 33.4 2.3 46.2 0l1.8 5.2C41 7.4 37.6 11.6 37.4 18H47v18Z" fill="currentColor"/></svg>
+        <div class="founder-message">${paragraphs}</div>
+        <p class="founder-signature"><strong>${escapeHtml(founder.name)}</strong><span>${escapeHtml(founder.role || "Founder")}, Continental Freight Xpress</span></p>
+      </div>
+    </div>`;
+    document.querySelector("[data-founder-section]").hidden = false;
+  }
+
+  const members = (teamData.members || []).filter((person) => person && String(person.name || "").trim());
+  const teamRoot = document.querySelector("[data-team-root]");
+  if (teamRoot && members.length) {
+    teamRoot.innerHTML = members.map((person) => {
+      const links = [
+        person.email ? `<a href="mailto:${escapeHtml(person.email)}" aria-label="Email ${escapeHtml(person.name)}">${icon("mail")}</a>` : "",
+        person.linkedin ? `<a href="${escapeHtml(person.linkedin)}" target="_blank" rel="noopener" aria-label="${escapeHtml(person.name)} on LinkedIn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3Zm7 0h3.8v1.6h.06c.53-1 1.84-2.06 3.8-2.06 4.06 0 4.8 2.6 4.8 6V21h-4v-5c0-1.2-.02-2.73-1.66-2.73-1.66 0-1.92 1.3-1.92 2.64V21H10Z"/></svg></a>` : ""
+      ].join("");
+      return `<article class="team-card">
+        <div class="team-photo-wrap">${teamPhoto(person, "team-photo")}</div>
+        <div class="team-card-body">
+          <span class="team-role">${escapeHtml(person.role || "")}</span>
+          <h3>${escapeHtml(person.name)}</h3>
+          ${person.bio ? `<p>${escapeHtml(person.bio)}</p>` : ""}
+          ${links ? `<div class="team-links">${links}</div>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+    teamRoot.dataset.count = String(members.length);
+    document.querySelector("[data-team-section]").hidden = false;
+  }
+}
+
 const revealObserver = "IntersectionObserver" in window
   ? new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
@@ -847,7 +900,7 @@ const revealObserver = "IntersectionObserver" in window
   : null;
 
 if (revealObserver) {
-  document.querySelectorAll(".service-card, .service-detail, .cargo-card, .journey-layout, .split-feature, .about-home, .about-story, .about-value-card, .membership-tier, .policy-layout, .contact-layout, .help-card, .tracking-panel, .join-panel, .faq-layout, .stats-grid > div, .showcase-copy, .showcase-visual, .industry-card, .region-card, .prep-card").forEach((element) => {
+  document.querySelectorAll(".service-card, .service-detail, .cargo-card, .journey-layout, .split-feature, .about-home, .about-story, .about-value-card, .membership-tier, .policy-layout, .contact-layout, .help-card, .tracking-panel, .join-panel, .faq-layout, .stats-grid > div, .showcase-copy, .showcase-visual, .industry-card, .region-card, .prep-card, .team-card, .founder-layout").forEach((element) => {
     element.classList.add("reveal");
     revealObserver.observe(element);
   });

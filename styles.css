@@ -1073,3 +1073,50 @@ h1, h2, h3 { font-family: var(--display); }
 
 .form-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .form-feedback.is-error { color: #b91c1c; }
+
+/* ---------- Founder & team (About page) ---------- */
+.founder-section { background: var(--paper); }
+.founder-layout { display: grid; grid-template-columns: minmax(260px, .8fr) 1.2fr; gap: clamp(36px, 6vw, 80px); align-items: center; }
+.founder-photo-wrap { position: relative; }
+.founder-photo { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; box-shadow: 0 30px 60px rgba(7,27,50,.18); }
+.founder-photo-wrap::before { content: ""; position: absolute; inset: 18px -18px -18px 18px; z-index: -1; border-radius: 18px; border: 2px solid var(--yellow); }
+.founder-photo-wrap { z-index: 0; }
+.founder-badge { position: absolute; left: 20px; bottom: 20px; padding: 9px 14px; background: var(--navy); color: var(--yellow); font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.founder-quote-mark { width: 46px; height: 34px; color: var(--yellow); margin: 4px 0 14px; }
+.founder-message p { margin: 0 0 16px; color: var(--navy); font: 500 clamp(17px, 1.6vw, 21px)/1.6 var(--display); letter-spacing: -.01em; }
+.founder-signature { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.founder-signature strong { display: block; color: var(--navy); font: 800 18px var(--display); }
+.founder-signature span { color: var(--muted); font-size: 13px; }
+.team-section { background: #fff; }
+.team-section .section-heading { max-width: 640px; margin-inline: auto; text-align: center; }
+.team-section .section-heading h2 { margin: 0; color: var(--navy); font-size: clamp(32px, 4vw, 48px); letter-spacing: -.05em; }
+.team-section .section-heading > p:last-child { color: var(--muted); }
+.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.team-grid[data-count="1"] { grid-template-columns: minmax(0, 320px); justify-content: center; }
+.team-grid[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 320px)); justify-content: center; }
+.team-grid[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.team-card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; transition: transform .3s ease, box-shadow .3s ease; }
+.team-card:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(7,27,50,.12); }
+.team-photo-wrap { position: relative; overflow: hidden; aspect-ratio: 1 / 1; background: linear-gradient(160deg, var(--navy), var(--navy-2)); }
+.team-photo { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.team-card:hover .team-photo { transform: scale(1.05); }
+.team-photo-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--yellow); transform: scaleX(0); transform-origin: left; transition: transform .4s ease; }
+.team-card:hover .team-photo-wrap::after { transform: scaleX(1); }
+.team-initials { display: grid; place-items: center; color: var(--yellow); font: 800 clamp(44px, 5vw, 64px)/1 var(--display); letter-spacing: .02em; background: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1.5px) 0 0 / 14px 14px; }
+.founder-photo.team-initials { aspect-ratio: 4 / 5; border-radius: 18px; background-color: var(--navy); font-size: 96px; }
+.team-card-body { padding: 20px 22px 22px; }
+.team-role { display: block; color: var(--blue); font: 700 11px/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.team-card h3 { margin: 6px 0 8px; color: var(--navy); font-size: 19px; }
+.team-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.team-links { display: flex; gap: 8px; margin-top: 14px; }
+.team-links a { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: rgba(28,93,145,.1); color: var(--blue); transition: background .2s ease, color .2s ease; }
+.team-links a:hover { background: var(--navy); color: var(--yellow); }
+.team-links .icon { width: 16px; height: 16px; }
+@media (max-width: 980px) {
+  .founder-layout { grid-template-columns: 1fr; }
+  .founder-photo-wrap { max-width: 380px; }
+  .team-grid, .team-grid[data-count="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .team-grid, .team-grid[data-count="2"], .team-grid[data-count="3"] { grid-template-columns: 1fr; }
+}
