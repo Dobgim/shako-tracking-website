@@ -375,6 +375,8 @@ async function handleApi(request, response, url) {
     if (!trackingNumber || trackingNumber.length > 64) fail(400, "Enter a valid tracking reference.");
     const shipment = await db.get(`
       SELECT tracking_number, order_reference, origin, destination, shipment_type,
+             sender_name, sender_email, sender_phone, sender_address,
+             receiver_name, receiver_email, receiver_phone, receiver_address,
              package_description, package_weight, package_dimensions, quantity,
              shipping_fee, currency, payment_status, status, estimated_delivery,
              transit_ms, moving_since, created_at, updated_at

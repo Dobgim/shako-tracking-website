@@ -527,73 +527,13 @@ function renderSteps(events) {
 
 function openReceiptModal(reference) {
   const record = trackedRecords.get(reference);
-  if (!record) return;
+  if (!record || !window.NorthstarInvoice) return;
   const { shipment, events } = record;
-  let modal = document.querySelector("[data-invoice-modal]");
-  if (!modal) {
-    modal = document.createElement("div");
-    modal.className = "invoice-modal";
-    modal.setAttribute("data-invoice-modal", "");
-    document.body.appendChild(modal);
-  }
-  const mode = getShipmentMode(shipment.shipment_type);
-  const fee = Number(shipment.shipping_fee || 0).toFixed(2);
-  const currency = escapeHtml(shipment.currency || "USD");
-  const statusText = statusLabels[shipment.status] || shipment.status;
-  const paymentText = String(shipment.payment_status || "pending").replaceAll("_", " ").toUpperCase();
-  const issueDate = new Date(shipment.created_at || Date.now()).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-
-  modal.innerHTML = `
-    <div class="invoice-backdrop" data-close-invoice></div>
-    <div class="invoice-sheet" role="dialog" aria-modal="true" aria-label="Shipment receipt and invoice">
-      <div class="invoice-toolbar no-print">
-        <button type="button" class="button button-yellow" data-print-invoice>Print / Save PDF</button>
-        <button type="button" class="button button-outline-dark" data-close-invoice>Close</button>
-      </div>
-      <div class="invoice-head">
-        <img src="assets/logo.svg" alt="Northstar Logistics" class="invoice-logo">
-        <div class="invoice-meta">
-          <span class="invoice-badge">${escapeHtml(paymentText)}</span>
-          <strong>INVOICE #${escapeHtml(shipment.order_reference || reference)}</strong>
-          <small>Issued: ${escapeHtml(issueDate)}</small>
-        </div>
-      </div>
-      <div class="invoice-grid">
-        <div>
-          <h4>Shipment details</h4>
-          <p><strong>Tracking ref:</strong> ${escapeHtml(shipment.tracking_number)}</p>
-          <p><strong>Order ref:</strong> ${escapeHtml(shipment.order_reference || "—")}</p>
-          <p><strong>Mode:</strong> ${escapeHtml(mode.label)}</p>
-          <p><strong>Status:</strong> ${escapeHtml(statusText)}</p>
-        </div>
-        <div>
-          <h4>Route</h4>
-          <p><strong>Origin:</strong> ${escapeHtml(shipment.origin)}</p>
-          <p><strong>Destination:</strong> ${escapeHtml(shipment.destination)}</p>
-          <p><strong>Estimated delivery:</strong> ${escapeHtml(shipment.estimated_delivery || "TBD")}</p>
-        </div>
-      </div>
-      <table class="invoice-table">
-        <thead><tr><th>Description</th><th>Qty</th><th>Weight</th><th>Dimensions</th><th>Amount</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>${escapeHtml(shipment.package_description || mode.label)}</td>
-            <td>${escapeHtml(String(shipment.quantity || 1))}</td>
-            <td>${shipment.package_weight ? `${escapeHtml(String(shipment.package_weight))} kg` : "—"}</td>
-            <td>${escapeHtml(shipment.package_dimensions || "—")}</td>
-            <td>${currency} ${fee}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="invoice-total">
-        <span>Total shipping fee</span>
-        <strong>${currency} ${fee}</strong>
-      </div>
-      <p class="invoice-foot">Last milestone: ${escapeHtml(events?.at(-1)?.location || shipment.origin)} · Thank you for shipping with Northstar Logistics.</p>
-    </div>`;
-  modal.hidden = false;
-  modal.querySelectorAll("[data-close-invoice]").forEach((el) => el.addEventListener("click", () => { modal.hidden = true; }));
-  modal.querySelector("[data-print-invoice]")?.addEventListener("click", () => window.print());
+  window.NorthstarInvoice.open(shipment, events, {
+    statusText: statusLabels[shipment.status] || shipment.status,
+    modeText: getShipmentMode(shipment.shipment_type).label,
+    footNote: "Thank you for shipping with Northstar Logistics."
+  });
 }
 
 async function findShipment(reference) {
