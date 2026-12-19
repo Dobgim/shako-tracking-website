@@ -1,3 +1,13 @@
+// Business contact details shown across the site. Fill in phone, WhatsApp and address to show them in
+// the footer, the top bar and a floating chat button; empty values are simply hidden.
+const siteInfo = {
+  email: "hello@northstarlogistics.example",
+  phone: "",
+  whatsapp: "",
+  address: "",
+  hours: "Mon–Fri · 08:00–18:00"
+};
+
 const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>`;
 
 const pageLinks = [
@@ -15,7 +25,7 @@ const currentPage = location.pathname.split("/").pop() || "index.html";
 const header = document.querySelector("[data-site-header]");
 if (header) {
   header.innerHTML = `
-    <div class="topbar"><div class="container topbar-inner"><span>GLOBAL FREIGHT, PERSONAL SERVICE</span><a href="mailto:hello@northstarlogistics.example">Need a hand? Talk to our team ${icon("arrow")}</a></div></div>
+    <div class="topbar"><div class="container topbar-inner"><span>GLOBAL FREIGHT, PERSONAL SERVICE <span class="topbar-hours">· SUPPORT ${siteInfo.hours.toUpperCase()}</span></span><a href="mailto:hello@northstarlogistics.example">Need a hand? Talk to our team ${icon("arrow")}</a></div></div>
     <header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="index.html" aria-label="Northstar Logistics home"><span class="brand-mark">${icon("northstar")}</span><span class="brand-name">NORTHSTAR<small>LOGISTICS</small></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span><span class="sr-only">Toggle navigation</span></button>
@@ -30,11 +40,88 @@ const footer = document.querySelector("[data-site-footer]");
 if (footer) {
   footer.innerHTML = `
     <footer class="site-footer"><div class="container footer-main">
-      <div class="footer-brand-col"><a class="brand brand-footer" href="index.html"><span class="brand-mark">${icon("northstar")}</span><span class="brand-name">NORTHSTAR<small>LOGISTICS</small></span></a><p>Freight for every kind of journey. Thoughtful support from pickup to delivery.</p><a class="footer-contact-link" href="mailto:hello@northstarlogistics.example">hello@northstarlogistics.example</a></div>
+      <div class="footer-brand-col"><a class="brand brand-footer" href="index.html"><span class="brand-mark">${icon("northstar")}</span><span class="brand-name">NORTHSTAR<small>LOGISTICS</small></span></a><p>Freight for every kind of journey. Thoughtful support from pickup to delivery.</p><a class="footer-contact-link" href="mailto:${siteInfo.email}">${siteInfo.email}</a>
+        <div class="footer-info">
+          <span>${icon("clock")} Support: ${siteInfo.hours}</span>
+          ${siteInfo.phone ? `<span>${icon("headset")} <a href="tel:${siteInfo.phone.replace(/[^+\d]/g, "")}">${siteInfo.phone}</a></span>` : ""}
+          ${siteInfo.address ? `<span>${icon("pin")} ${siteInfo.address}</span>` : ""}
+          <span>${icon("scan")} <a href="tracking.html">Track a shipment 24/7</a></span>
+        </div></div>
+      <div class="footer-links"><h2>Services</h2><a href="services.html#air">Air freight</a><a href="services.html#ocean">Ocean & container</a><a href="services.html#ground">Road & rail freight</a><a href="services.html#specialist">Specialist cargo</a></div>
       <div class="footer-links"><h2>Explore</h2><a href="about.html">About Northstar</a><a href="services.html">Shipping services</a><a href="tracking.html">Track a shipment</a><a href="membership.html">Membership</a></div>
       <div class="footer-links"><h2>Here for you</h2><a href="faq.html">Frequently asked questions</a><a href="policies.html">Customer policies</a><a href="contact.html">Contact our team</a><a href="policies.html#claims">Refunds & claims</a></div>
       <div class="footer-news"><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> ON YOUR ROUTE</p><p>Better shipping begins with a better conversation.</p><a class="text-link text-link-yellow" href="contact.html">Let’s talk ${icon("arrow")}</a></div>
     </div><div class="container footer-bottom"><span>© <span data-year></span> Northstar Logistics. All rights reserved.</span><span>Clear updates. Fair terms. Real people.</span><a href="policies.html">Privacy & service policies</a></div></footer>`;
+  if (siteInfo.whatsapp || siteInfo.phone) {
+    const chat = document.createElement("a");
+    chat.className = "float-contact";
+    chat.href = siteInfo.whatsapp ? `https://wa.me/${siteInfo.whatsapp.replace(/\D/g, "")}` : `tel:${siteInfo.phone.replace(/[^+\d]/g, "")}`;
+    chat.target = siteInfo.whatsapp ? "_blank" : "";
+    chat.rel = "noopener";
+    chat.innerHTML = `<i></i> ${siteInfo.whatsapp ? "Chat with us" : "Call us"}`;
+    document.body.appendChild(chat);
+  }
+}
+
+// Home hero slideshow: crossfading background images with a progress indicator per slide.
+const hero = document.querySelector("[data-hero]");
+if (hero) {
+  const slides = [...hero.querySelectorAll(".hero-slide")];
+  const dots = [...hero.querySelectorAll(".hero-dot")];
+  const indexEl = hero.querySelector("[data-hero-index]");
+  const labelEl = hero.querySelector("[data-hero-label]");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const intervalMs = reduceMotion ? 10000 : 6500;
+  hero.style.setProperty("--hero-interval", `${intervalMs}ms`);
+  let current = 0;
+  let timer = 0;
+  const show = (next) => {
+    current = (next + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle("is-active", i === current));
+    dots.forEach((dot, i) => {
+      dot.classList.remove("is-active");
+      dot.classList.toggle("is-done", i < current);
+    });
+    void dots[current]?.offsetWidth; // restart the progress animation
+    dots[current]?.classList.add("is-active");
+    if (indexEl) indexEl.textContent = String(current + 1).padStart(2, "0");
+    if (labelEl) labelEl.textContent = slides[current].dataset.label || "";
+  };
+  const start = () => { clearInterval(timer); timer = setInterval(() => show(current + 1), intervalMs); };
+  dots.forEach((dot) => dot.addEventListener("click", () => { show(Number(dot.dataset.slide)); start(); }));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearInterval(timer); else start(); });
+  // Warm the cache so each crossfade shows a loaded image.
+  slides.slice(1).forEach((slide) => {
+    const url = slide.style.getPropertyValue("--hero-img").match(/url\(['"]?(.*?)['"]?\)/)?.[1];
+    if (url) new Image().src = url;
+  });
+  start();
+}
+
+// Count-up numbers in the stats band.
+const counters = document.querySelectorAll("[data-count]");
+if (counters.length) {
+  const runCounter = (el) => {
+    const target = Number(el.dataset.count);
+    const duration = 1400;
+    const startTime = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  if ("IntersectionObserver" in window) {
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { runCounter(entry.target); counterObserver.unobserve(entry.target); }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach((el) => counterObserver.observe(el));
+  } else {
+    counters.forEach((el) => { el.textContent = el.dataset.count; });
+  }
 }
 
 document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
@@ -736,7 +823,7 @@ const revealObserver = "IntersectionObserver" in window
   : null;
 
 if (revealObserver) {
-  document.querySelectorAll(".service-card, .service-detail, .cargo-card, .journey-layout, .split-feature, .about-home, .about-story, .about-value-card, .membership-tier, .policy-layout, .contact-layout, .help-card, .tracking-panel, .join-panel, .faq-layout").forEach((element) => {
+  document.querySelectorAll(".service-card, .service-detail, .cargo-card, .journey-layout, .split-feature, .about-home, .about-story, .about-value-card, .membership-tier, .policy-layout, .contact-layout, .help-card, .tracking-panel, .join-panel, .faq-layout, .stats-grid > div, .showcase-copy, .showcase-visual, .industry-card, .region-card, .prep-card").forEach((element) => {
     element.classList.add("reveal");
     revealObserver.observe(element);
   });

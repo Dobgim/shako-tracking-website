@@ -23,8 +23,24 @@
 <body>
   <div data-site-header></div>
   <main>
-    <section class="hero hero-home">
+    <section class="hero hero-home" data-hero>
+      <div class="hero-slides" aria-hidden="true">
+        <div class="hero-slide is-active" style="--hero-img:url('https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=2200&q=85')" data-label="Container terminal"></div>
+        <div class="hero-slide" style="--hero-img:url('https://images.unsplash.com/photo-1605745341112-85968b19335b?auto=format&fit=crop&w=2200&q=85')" data-label="Ocean freight"></div>
+        <div class="hero-slide" style="--hero-img:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2200&q=85')" data-label="Air freight"></div>
+        <div class="hero-slide" style="--hero-img:url('https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=2200&q=85')" data-label="Road freight"></div>
+        <div class="hero-slide" style="--hero-img:url('https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=2200&q=85')" data-label="Rail freight"></div>
+        <div class="hero-slide" style="--hero-img:url('https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=2200&q=85')" data-label="Port operations"></div>
+      </div>
       <div class="hero-shade"></div>
+      <svg class="hero-routes" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <path id="hero-route-a" d="M40 520 C 220 300, 460 260, 760 90" />
+        <path id="hero-route-b" d="M120 590 C 300 430, 560 420, 780 300" />
+        <path id="hero-route-c" d="M300 600 C 380 420, 520 220, 700 20" />
+        <circle r="4"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#hero-route-a"/></animateMotion></circle>
+        <circle r="3.5"><animateMotion dur="12s" begin="-4s" repeatCount="indefinite"><mpath href="#hero-route-b"/></animateMotion></circle>
+        <circle r="3"><animateMotion dur="10s" begin="-7s" repeatCount="indefinite"><mpath href="#hero-route-c"/></animateMotion></circle>
+      </svg>
       <div class="container hero-content">
         <p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> ONE PARTNER. EVERY ROUTE.</p>
         <h1>Move the world.<br><span>We’ll keep you in it.</span></h1>
@@ -35,8 +51,18 @@
         </div>
         <div class="hero-proof"><span class="proof-mark"><svg class="icon"><use href="assets/icons.svg#check"></use></svg></span> Clear updates. Fair terms. Real people.</div>
       </div>
+      <aside class="hero-live-card" aria-label="Sample live shipment">
+        <div class="hlc-top"><span class="hlc-live"><span></span> LIVE TRACKING</span><small>Sample shipment</small></div>
+        <strong class="hlc-ref">NS-2026-482190</strong>
+        <div class="hlc-route"><span>Shanghai</span><span>Rotterdam</span></div>
+        <div class="hlc-track"><span class="hlc-line"></span><span class="hlc-vehicle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg></span></div>
+        <div class="hlc-stats"><div><small>STATUS</small><b>In transit</b></div><div><small>SPEED</small><b>850 km/h</b></div><div><small>ARRIVES IN</small><b>6h 20m</b></div></div>
+      </aside>
+      <div class="hero-slider-ui">
+        <span class="hero-slide-label"><b data-hero-index>01</b> / 06 · <span data-hero-label>Container terminal</span></span>
+        <div class="hero-dots"><button type="button" class="hero-dot is-active" data-slide="0" aria-label="Show slide 1: Container terminal"><span></span></button><button type="button" class="hero-dot" data-slide="1" aria-label="Show slide 2: Ocean freight"><span></span></button><button type="button" class="hero-dot" data-slide="2" aria-label="Show slide 3: Air freight"><span></span></button><button type="button" class="hero-dot" data-slide="3" aria-label="Show slide 4: Road freight"><span></span></button><button type="button" class="hero-dot" data-slide="4" aria-label="Show slide 5: Rail freight"><span></span></button><button type="button" class="hero-dot" data-slide="5" aria-label="Show slide 6: Port operations"><span></span></button></div>
+      </div>
       <a class="hero-scroll" href="#services" aria-label="Scroll to services"><span></span> SCROLL TO EXPLORE</a>
-      <div class="hero-coordinate">51°30'26.4"N&nbsp; 0°07'39.0"W</div>
     </section>
 
     <section class="tracking-strip" aria-label="Quick shipment tracking">
@@ -50,6 +76,14 @@
         </form>
       </div>
       <div class="container"><p class="form-feedback" data-track-feedback aria-live="polite"></p></div>
+    </section>
+    <section class="stats-band" aria-label="Northstar at a glance">
+      <div class="container stats-grid">
+        <div><strong><span data-count="5">0</span></strong><p>Transport modes<small>Air, ocean, road, rail & specialist</small></p></div>
+        <div><strong><span data-count="19">0</span></strong><p>Tracking milestones<small>From booking to final delivery</small></p></div>
+        <div><strong><span data-count="24">0</span>/7</strong><p>Online tracking<small>Live map, any time, any device</small></p></div>
+        <div><strong><span data-count="1">0</span> day</strong><p>Reply target<small>Our team answers within one business day</small></p></div>
+      </div>
     </section>
 
     <section class="section section-services" id="services">
@@ -90,6 +124,37 @@
         </div>
       </div>
     </section>
+    <section class="section tracking-showcase">
+      <div class="container showcase-layout">
+        <div class="showcase-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> LIVE SHIPMENT TRACKING</p>
+          <h2>Watch it move.<br><span>Mile by mile.</span></h2>
+          <p>Every Northstar shipment comes with a live tracking page. Enter your reference to see exactly where your cargo is, how far it has travelled and when it should arrive.</p>
+          <ul class="showcase-list">
+            <li><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#pin"></use></svg></span><p><strong>Live map position</strong><small>See the plane, ship, truck or train on its route in real time.</small></p></li>
+            <li><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#clock"></use></svg></span><p><strong>Honest progress</strong><small>When a shipment is held, it stops on the map. When it moves again, it picks up where it left off.</small></p></li>
+            <li><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#scan"></use></svg></span><p><strong>Receipts & invoices</strong><small>Download a printable invoice with QR code and barcode for every shipment.</small></p></li>
+            <li><span class="benefit-icon"><svg class="icon"><use href="assets/icons.svg#globe"></use></svg></span><p><strong>Share with one link</strong><small>Send the tracking link to anyone. It opens straight to the shipment.</small></p></li>
+          </ul>
+          <a class="button button-navy" href="tracking.html">Track your shipment <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
+        </div>
+        <div class="showcase-visual" aria-hidden="true">
+          <div class="mock-map">
+            <svg viewBox="0 0 400 260" class="mock-route"><path class="mock-path-bg" d="M50 210 C 140 60, 260 40, 350 70"/><path class="mock-path" d="M50 210 C 140 60, 260 40, 350 70"/>
+              <g class="mock-vehicle"><circle r="15"/><path d="M-6 -2 h8 v-4 l6 6 -6 6 v-4 h-8z" fill="#fff"/><animateMotion dur="8s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#mock-route-path"/></animateMotion></g>
+              <path id="mock-route-path" d="M50 210 C 140 60, 260 40, 350 70" fill="none" stroke="none"/>
+            </svg>
+            <span class="mock-pin mock-origin">ORIGIN<b>Lagos</b></span>
+            <span class="mock-pin mock-dest">DESTINATION<b>London</b></span>
+          </div>
+          <div class="mock-panel">
+            <div class="mock-row"><span class="mock-phase"><i></i> On the move</span><span>Sample shipment</span></div>
+            <div class="mock-bar"><span></span></div>
+            <div class="mock-stats"><div><small>COVERED</small><b>3,112 km</b></div><div><small>REMAINING</small><b>1,890 km</b></div><div><small>SPEED</small><b>850 km/h</b></div><div><small>ARRIVES IN</small><b>2h 13m</b></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="section journey-section">
       <div class="container journey-layout">
@@ -108,6 +173,15 @@
         </div>
       </div>
     </section>
+    <section class="section industries-section">
+      <div class="container">
+        <div class="section-heading heading-split">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> INDUSTRIES WE SERVE</p><h2>Shipping shaped<br><span>around your sector.</span></h2></div>
+          <p>Different cargo needs different care. Whether you run a growing online shop or a busy factory floor, we plan each shipment around what you are moving.</p>
+        </div>
+        <div class="industry-grid"><article class="industry-card"><span class="industry-icon"><svg class="icon"><use href="assets/icons.svg#box"></use></svg></span><h3>E-commerce & retail</h3><p>Stock replenishment, marketplace orders and customer deliveries, with tracking links your buyers can follow.</p></article><article class="industry-card"><span class="industry-icon"><svg class="icon"><use href="assets/icons.svg#chip"></use></svg></span><h3>Electronics & technology</h3><p>High-value devices and components shipped with careful handling and full milestone visibility.</p></article><article class="industry-card"><span class="industry-icon"><svg class="icon"><use href="assets/icons.svg#shield"></use></svg></span><h3>Healthcare & pharma</h3><p>Time-sensitive and temperature-aware shipments discussed and planned before booking.</p></article><article class="industry-card"><span class="industry-icon"><svg class="icon"><use href="assets/icons.svg#globe"></use></svg></span><h3>Import & export</h3><p>Cross-border freight with customs documentation guidance and clear status at every border.</p></article><article class="industry-card"><span class="industry-icon"><svg class="icon"><use href="assets/icons.svg#pin"></use></svg></span><h3>Manufacturing & industrial</h3><p>Raw materials, machinery and pallets moved between suppliers, plants and warehouses.</p></article><article class="industry-card"><span class="industry-icon"><svg class="icon"><use href="assets/icons.svg#headset"></use></svg></span><h3>Personal & relocation</h3><p>Gifts, documents, luggage and household goods, with a real person to help along the way.</p></article></div>
+      </div>
+    </section>
 
     <section class="section section-dark">
       <div class="container split-feature">
@@ -120,6 +194,16 @@
           </div>
           <a class="text-link text-link-yellow" href="policies.html">Our customer promise <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
         </div>
+      </div>
+    </section>
+    <section class="section coverage-section">
+      <div class="container">
+        <div class="section-heading centered-heading">
+          <p class="eyebrow"><span class="eyebrow-line"></span> WHERE WE SHIP</p>
+          <h2>Connected routes<br><span>across five regions.</span></h2>
+          <p>Door-to-door, port-to-port and airport-to-airport services between major trade hubs. Don’t see your city? Ask us and we’ll find a route.</p>
+        </div>
+        <div class="region-grid"><article class="region-card"><span class="region-pulse"></span><h3>Africa</h3><p>West, East, Central & Southern Africa</p><small>Lagos · Douala · Nairobi · Johannesburg</small></article><article class="region-card"><span class="region-pulse"></span><h3>Europe</h3><p>UK, EU & Scandinavia</p><small>London · Rotterdam · Hamburg · Paris</small></article><article class="region-card"><span class="region-pulse"></span><h3>Middle East</h3><p>Gulf & Levant</p><small>Dubai · Doha · Riyadh · Jeddah</small></article><article class="region-card"><span class="region-pulse"></span><h3>Asia-Pacific</h3><p>East, South & Southeast Asia</p><small>Shanghai · Tokyo · Singapore · Kuala Lumpur</small></article><article class="region-card"><span class="region-pulse"></span><h3>Americas</h3><p>North, Central & South America</p><small>New York · Houston · Toronto · São Paulo</small></article></div>
       </div>
     </section>
 
@@ -153,6 +237,16 @@
       </div>
     </section>
 
+        <section class="section prep-section">
+      <div class="container">
+        <div class="section-heading heading-split">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> BEFORE YOU SHIP</p><h2>Ready in three<br><span>simple checks.</span></h2></div>
+          <p>Getting these details right up front avoids customs delays and keeps your shipment moving. Our team is happy to review anything you are unsure about.</p>
+        </div>
+        <div class="prep-grid"><article class="prep-card"><span class="prep-number">01</span><h3>Documents to prepare</h3><ul><li>Sender and receiver full names, phone numbers and addresses</li><li>Commercial or proforma invoice for international shipments</li><li>Valid ID, and import/export licences where required</li><li>Accurate contents description and declared value</li></ul></article><article class="prep-card"><span class="prep-number">02</span><h3>Packing your shipment</h3><ul><li>Use a strong, rigid box or crate sized to the contents</li><li>Wrap each item separately and fill empty space</li><li>Seal all seams and remove old labels or barcodes</li><li>Label fragile, perishable or upright items clearly</li></ul></article><article class="prep-card"><span class="prep-number">03</span><h3>Restricted & prohibited items</h3><ul><li>Explosives, flammables, weapons and ammunition</li><li>Illegal drugs, counterfeit goods and currency</li><li>Live animals, perishables and lithium batteries need prior approval</li><li>Rules vary by country, so ask us before booking anything unusual</li></ul></article></div>
+        <p class="prep-note">Need help with customs paperwork or special cargo? <a class="text-link" href="contact.html">Talk to a shipping specialist <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a></p>
+      </div>
+    </section>
     <section class="section home-faq">
       <div class="container faq-layout">
         <div class="faq-image"><img src="https://images.unsplash.com/photo-1580674285054-bed31e145f59?auto=format&fit=crop&w=1100&q=88" alt="Logistics team preparing parcels and freight for dispatch"><div class="faq-image-note"><svg class="icon"><use href="assets/icons.svg#headset"></use></svg><span>QUESTIONS ARE PART OF THE JOURNEY</span></div></div>
