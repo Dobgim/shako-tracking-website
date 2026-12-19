@@ -189,7 +189,7 @@ async function initSchemaAndAdmin() {
   const row = await rawGet("SELECT COUNT(*) AS count FROM admins");
   if (Number(row?.count || 0) > 0) return;
 
-  const email = (process.env.ADMIN_EMAIL || "admin@northstar.local").trim().toLowerCase();
+  const email = (process.env.ADMIN_EMAIL || "admin@continentalfreightxpress.com").trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(24).toString("base64url");
   if (!email || !email.includes("@")) throw new Error("ADMIN_EMAIL must be a valid email address.");
   if (password.length < 12) throw new Error("ADMIN_PASSWORD must contain at least 12 characters.");

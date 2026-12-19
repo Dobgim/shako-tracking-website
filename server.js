@@ -259,7 +259,7 @@ async function shipmentCreate(body) {
   let trackingNumber = "";
   let orderReference = input.orderReference;
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    const candidate = makeReference("NS");
+    const candidate = makeReference("CFX");
     if (!(await db.get("SELECT id FROM shipments WHERE tracking_number = ?", [candidate]))) {
       trackingNumber = candidate;
       break;
@@ -513,7 +513,9 @@ const contentTypes = new Map([
   [".css", "text/css; charset=utf-8"],
   [".js", "text/javascript; charset=utf-8"],
   [".svg", "image/svg+xml"],
-  [".png", "image/png"]
+  [".png", "image/png"],
+  [".ico", "image/x-icon"],
+  [".webmanifest", "application/manifest+json"]
 ]);
 
 function serveStatic(request, response, url) {
@@ -602,11 +604,11 @@ async function serveTrackingPage(request, response, url) {
       const pieces = Number(shipment.quantity || 1);
       parts.push(`${pieces} ${pieces === 1 ? "package" : "packages"}${shipment.package_weight ? ` · ${shipment.package_weight} kg` : ""}.`);
       parts.push("Open the link to follow the package live on the map with distance covered, speed and arrival time.");
-      title = `Shipment ${shipment.tracking_number} · ${status} | Northstar Logistics`;
+      title = `Shipment ${shipment.tracking_number} · ${status} | Continental Freight Xpress`;
       description = parts.join(" ");
     } else {
-      title = `Track shipment ${trackingNumber} | Northstar Logistics`;
-      description = `Live tracking for Northstar Logistics shipment ${trackingNumber}. Open the link to see its current status, position on the map and estimated arrival.`;
+      title = `Track shipment ${trackingNumber} | Continental Freight Xpress`;
+      description = `Live tracking for Continental Freight Xpress shipment ${trackingNumber}. Open the link to see its current status, position on the map and estimated arrival.`;
     }
     const t = escapeAttr(title);
     const d = escapeAttr(description);
@@ -663,13 +665,13 @@ if (require.main === module && !process.env.VERCEL) {
   const server = http.createServer(handleRequest);
 
   server.on("error", (error) => {
-    console.error("Could not start Northstar Logistics:", error.message);
+    console.error("Could not start Continental Freight Xpress:", error.message);
     db.close();
     process.exitCode = 1;
   });
 
   server.listen(PORT, HOST, () => {
-    console.log(`Northstar Logistics is running at http://${HOST}:${PORT}`);
+    console.log(`Continental Freight Xpress is running at http://${HOST}:${PORT}`);
     console.log(`Database engine: ${db.engine}`);
   });
 

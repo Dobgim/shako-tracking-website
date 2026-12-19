@@ -78,7 +78,7 @@
     const issued = formatDate(shipment.created_at, false);
     const qrMain = qrSvg(url, 4);
     const qrReceipt = qrSvg(
-      `NORTHSTAR RECEIPT\nReceipt: ${receiptNo}\nInvoice: ${invoiceNo}\nTracking: ${shipment.tracking_number}\nAmount: ${shipment.currency || "USD"} ${fee}\nPayment: ${titleCase(payment)}\nVerify: ${url}`,
+      `CONTINENTAL FREIGHT XPRESS RECEIPT\nReceipt: ${receiptNo}\nInvoice: ${invoiceNo}\nTracking: ${shipment.tracking_number}\nAmount: ${shipment.currency || "USD"} ${fee}\nPayment: ${titleCase(payment)}\nVerify: ${url}`,
       3
     );
 
@@ -92,7 +92,7 @@
 
         <div class="inv-head">
           <div class="inv-brand">
-            <img src="assets/logo.svg" alt="Northstar Logistics" class="invoice-logo">
+            <img src="assets/logo.svg" alt="Continental Freight Xpress" class="invoice-logo">
             <h2>Shipment invoice</h2>
             <dl class="inv-meta">
               <dt>Invoice no.</dt><dd>${esc(invoiceNo)}</dd>
@@ -161,7 +161,7 @@
           </figure>
         </div>
 
-        <p class="invoice-foot">${esc(opts.footNote || "Thank you for shipping with Northstar Logistics.")}</p>
+        <p class="invoice-foot">${esc(opts.footNote || "Thank you for shipping with Continental Freight Xpress.")}</p>
       </div>`;
 
     const barcode = modal.querySelector("[data-inv-barcode]");
@@ -179,5 +179,5 @@
     modal.querySelector("[data-print-invoice]")?.addEventListener("click", () => window.print());
   }
 
-  window.NorthstarInvoice = { open };
+  window.CfxInvoice = { open };
 })();

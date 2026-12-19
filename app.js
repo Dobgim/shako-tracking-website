@@ -1,7 +1,7 @@
 // Business contact details shown across the site. Fill in phone, WhatsApp and address to show them in
 // the footer, the top bar and a floating chat button; empty values are simply hidden.
 const siteInfo = {
-  email: "hello@northstarlogistics.example",
+  email: "hello@continentalfreightxpress.com",
   phone: "",
   whatsapp: "",
   address: "",
@@ -25,9 +25,9 @@ const currentPage = location.pathname.split("/").pop() || "index.html";
 const header = document.querySelector("[data-site-header]");
 if (header) {
   header.innerHTML = `
-    <div class="topbar"><div class="container topbar-inner"><span>GLOBAL FREIGHT, PERSONAL SERVICE <span class="topbar-hours">· SUPPORT ${siteInfo.hours.toUpperCase()}</span></span><a href="mailto:hello@northstarlogistics.example">Need a hand? Talk to our team ${icon("arrow")}</a></div></div>
+    <div class="topbar"><div class="container topbar-inner"><span>GLOBAL FREIGHT, PERSONAL SERVICE <span class="topbar-hours">· SUPPORT ${siteInfo.hours.toUpperCase()}</span></span><a href="mailto:hello@continentalfreightxpress.com">Need a hand? Talk to our team ${icon("arrow")}</a></div></div>
     <header class="site-header"><div class="container nav-wrap">
-      <a class="brand" href="index.html" aria-label="Northstar Logistics home"><span class="brand-mark">${icon("northstar")}</span><span class="brand-name">NORTHSTAR<small>LOGISTICS</small></span></a>
+      <a class="brand" href="index.html" aria-label="Continental Freight Xpress home"><span class="brand-mark">${icon("brandmark")}</span><span class="brand-name">CONTINENTAL<small>FREIGHT XPRESS</small></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span><span class="sr-only">Toggle navigation</span></button>
       <nav class="primary-nav" id="primary-navigation" aria-label="Main navigation">
         ${pageLinks.map(([href, label]) => `<a href="${href}"${currentPage === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
@@ -40,7 +40,7 @@ const footer = document.querySelector("[data-site-footer]");
 if (footer) {
   footer.innerHTML = `
     <footer class="site-footer"><div class="container footer-main">
-      <div class="footer-brand-col"><a class="brand brand-footer" href="index.html"><span class="brand-mark">${icon("northstar")}</span><span class="brand-name">NORTHSTAR<small>LOGISTICS</small></span></a><p>Freight for every kind of journey. Thoughtful support from pickup to delivery.</p><a class="footer-contact-link" href="mailto:${siteInfo.email}">${siteInfo.email}</a>
+      <div class="footer-brand-col"><a class="brand brand-footer" href="index.html"><span class="brand-mark">${icon("brandmark")}</span><span class="brand-name">CONTINENTAL<small>FREIGHT XPRESS</small></span></a><p>Freight for every kind of journey. Thoughtful support from pickup to delivery.</p><a class="footer-contact-link" href="mailto:${siteInfo.email}">${siteInfo.email}</a>
         <div class="footer-info">
           <span>${icon("clock")} Support: ${siteInfo.hours}</span>
           ${siteInfo.phone ? `<span>${icon("headset")} <a href="tel:${siteInfo.phone.replace(/[^+\d]/g, "")}">${siteInfo.phone}</a></span>` : ""}
@@ -48,10 +48,10 @@ if (footer) {
           <span>${icon("scan")} <a href="tracking.html">Track a shipment 24/7</a></span>
         </div></div>
       <div class="footer-links"><h2>Services</h2><a href="services.html#air">Air freight</a><a href="services.html#ocean">Ocean & container</a><a href="services.html#ground">Road & rail freight</a><a href="services.html#specialist">Specialist cargo</a></div>
-      <div class="footer-links"><h2>Explore</h2><a href="about.html">About Northstar</a><a href="services.html">Shipping services</a><a href="tracking.html">Track a shipment</a><a href="membership.html">Membership</a></div>
+      <div class="footer-links"><h2>Explore</h2><a href="about.html">About Continental Freight Xpress</a><a href="services.html">Shipping services</a><a href="tracking.html">Track a shipment</a><a href="membership.html">Membership</a></div>
       <div class="footer-links"><h2>Here for you</h2><a href="faq.html">Frequently asked questions</a><a href="policies.html">Customer policies</a><a href="contact.html">Contact our team</a><a href="policies.html#claims">Refunds & claims</a></div>
       <div class="footer-news"><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> ON YOUR ROUTE</p><p>Better shipping begins with a better conversation.</p><a class="text-link text-link-yellow" href="contact.html">Let’s talk ${icon("arrow")}</a></div>
-    </div><div class="container footer-bottom"><span>© <span data-year></span> Northstar Logistics. All rights reserved.</span><span>Clear updates. Fair terms. Real people.</span><a href="policies.html">Privacy & service policies</a></div></footer>`;
+    </div><div class="container footer-bottom"><span>© <span data-year></span> Continental Freight Xpress. All rights reserved.</span><span>Clear updates. Fair terms. Real people.</span><a href="policies.html">Privacy & service policies</a></div></footer>`;
   if (siteInfo.whatsapp || siteInfo.phone) {
     const chat = document.createElement("a");
     chat.className = "float-contact";
@@ -616,12 +616,12 @@ function renderSteps(events) {
 
 function openReceiptModal(reference) {
   const record = trackedRecords.get(reference);
-  if (!record || !window.NorthstarInvoice) return;
+  if (!record || !window.CfxInvoice) return;
   const { shipment, events } = record;
-  window.NorthstarInvoice.open(shipment, events, {
+  window.CfxInvoice.open(shipment, events, {
     statusText: statusLabels[shipment.status] || shipment.status,
     modeText: getShipmentMode(shipment.shipment_type).label,
-    footNote: "Thank you for shipping with Northstar Logistics."
+    footNote: "Thank you for shipping with Continental Freight Xpress."
   });
 }
 

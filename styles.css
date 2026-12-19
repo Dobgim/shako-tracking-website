@@ -35,7 +35,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .nav-wrap { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 26px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); flex-shrink: 0; }
 .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; background: var(--navy); color: var(--yellow); }
-.brand-mark .icon { width: 25px; height: 25px; }
+.brand-mark .icon { width: 31px; height: 31px; }
 .brand-name { font: 800 13px/1.1 var(--display); letter-spacing: .1em; }
 .brand-name small { display: block; margin-top: 4px; color: var(--muted); font: 600 9px/1 var(--sans); letter-spacing: .25em; }
 .primary-nav { display: flex; align-items: center; gap: clamp(14px, 2.2vw, 30px); }

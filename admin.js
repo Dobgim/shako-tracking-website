@@ -194,12 +194,12 @@ document.querySelector("[data-close-detail]").addEventListener("click", () => {
 });
 
 function openAdminInvoice() {
-  if (!activeShipmentDetail || !window.NorthstarInvoice) return;
+  if (!activeShipmentDetail || !window.CfxInvoice) return;
   const { shipment, events } = activeShipmentDetail;
-  window.NorthstarInvoice.open(shipment, events, {
+  window.CfxInvoice.open(shipment, events, {
     statusText: titleCase(shipment.status),
     modeText: titleCase(shipment.shipment_type),
-    footNote: "Northstar Logistics Operations"
+    footNote: "Continental Freight Xpress Operations"
   });
 }
 

@@ -1,8 +1,8 @@
 {
-  "name": "northstar-logistics",
+  "name": "continental-freight-xpress",
   "version": "1.0.0",
   "private": true,
-  "description": "Northstar Logistics website and shipment management backend",
+  "description": "Continental Freight Xpress website and shipment management backend",
   "engines": {
     "node": ">=22.13.0"
   },
