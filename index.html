@@ -139,18 +139,18 @@
           <a class="button button-navy" href="tracking.html">Track your shipment <svg class="icon"><use href="assets/icons.svg#arrow"></use></svg></a>
         </div>
         <div class="showcase-visual" aria-hidden="true">
-          <div class="mock-map">
+          <div class="mock-map" data-showcase-map>
             <svg viewBox="0 0 400 260" class="mock-route"><path class="mock-path-bg" d="M50 210 C 140 60, 260 40, 350 70"/><path class="mock-path" d="M50 210 C 140 60, 260 40, 350 70"/>
               <g class="mock-vehicle"><circle r="15"/><path d="M-6 -2 h8 v-4 l6 6 -6 6 v-4 h-8z" fill="#fff"/><animateMotion dur="8s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear"><mpath href="#mock-route-path"/></animateMotion></g>
               <path id="mock-route-path" d="M50 210 C 140 60, 260 40, 350 70" fill="none" stroke="none"/>
             </svg>
-            <span class="mock-pin mock-origin">ORIGIN<b>Lagos</b></span>
+            <span class="mock-pin mock-origin">ORIGIN<b>Madrid</b></span>
             <span class="mock-pin mock-dest">DESTINATION<b>London</b></span>
           </div>
           <div class="mock-panel">
             <div class="mock-row"><span class="mock-phase"><i></i> On the move</span><span>Sample shipment</span></div>
-            <div class="mock-bar"><span></span></div>
-            <div class="mock-stats"><div><small>COVERED</small><b>3,112 km</b></div><div><small>REMAINING</small><b>1,890 km</b></div><div><small>SPEED</small><b>850 km/h</b></div><div><small>ARRIVES IN</small><b>2h 13m</b></div></div>
+            <div class="mock-bar"><span data-mock-fill></span></div>
+            <div class="mock-stats"><div><small>COVERED</small><b data-mock-covered>784 km</b></div><div><small>REMAINING</small><b data-mock-remaining>480 km</b></div><div><small>SPEED</small><b>850 km/h</b></div><div><small>ARRIVES IN</small><b data-mock-eta>34 min</b></div></div>
           </div>
         </div>
       </div>

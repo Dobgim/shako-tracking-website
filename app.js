@@ -828,3 +828,93 @@ if (revealObserver) {
     revealObserver.observe(element);
   });
 }
+
+// Home page tracking showcase: a real map with a sample Madrid → London air shipment on a loop.
+const showcaseMap = document.querySelector("[data-showcase-map]");
+if (showcaseMap) {
+  const startShowcase = async () => {
+    const maps = await loadGoogleMaps();
+    if (!maps) return; // keep the illustrated fallback
+    const origin = { lat: 40.4168, lng: -3.7038 };
+    const destination = { lat: 51.5074, lng: -0.1278 };
+    const panel = showcaseMap.closest(".showcase-visual");
+    const canvas = document.createElement("div");
+    canvas.className = "mock-map-canvas";
+    showcaseMap.appendChild(canvas);
+    showcaseMap.classList.add("is-live");
+    panel?.classList.add("is-live");
+
+    const map = new maps.Map(canvas, {
+      center: { lat: 46, lng: -2 },
+      zoom: 5,
+      disableDefaultUI: true,
+      gestureHandling: "none",
+      keyboardShortcuts: false,
+      clickableIcons: false
+    });
+    const o = new maps.LatLng(origin);
+    const d = new maps.LatLng(destination);
+    const bounds = new maps.LatLngBounds();
+    bounds.extend(o);
+    bounds.extend(d);
+    map.fitBounds(bounds, { top: 80, right: 70, bottom: 30, left: 70 });
+
+    const traveled = new maps.Polyline({ path: [o, o], geodesic: true, strokeColor: "#14234f", strokeWeight: 4, zIndex: 2, map });
+    const remaining = new maps.Polyline({
+      path: [o, d], geodesic: true, strokeOpacity: 0, zIndex: 1, map,
+      icons: [{ icon: { path: "M 0,-1 0,1", strokeColor: "#6b7a90", strokeOpacity: 0.85, strokeWeight: 3, scale: 2.5 }, offset: "0", repeat: "12px" }]
+    });
+    makeHtmlOverlay(maps, origin, buildPinElement("origin", "ORIGIN", "Madrid")).setMap(map);
+    makeHtmlOverlay(maps, destination, buildPinElement("destination", "DESTINATION", "London")).setMap(map);
+    const vehicleEl = buildVehicleElement("plane");
+    vehicleEl.dataset.phase = "moving";
+    const vehicle = makeHtmlOverlay(maps, origin, vehicleEl);
+    vehicle.setMap(map);
+
+    const spherical = maps.geometry?.spherical;
+    const at = (f) => (spherical ? spherical.interpolate(o, d, f) : new maps.LatLng(origin.lat + (destination.lat - origin.lat) * f, origin.lng + (destination.lng - origin.lng) * f));
+    const distance = haversineKm(origin, destination);
+    const speed = 850;
+    const cycleMs = 14000;
+    const holdMs = 1800;
+    const coveredEl = panel?.querySelector("[data-mock-covered]");
+    const remainingEl = panel?.querySelector("[data-mock-remaining]");
+    const etaEl = panel?.querySelector("[data-mock-eta]");
+    const fillEl = panel?.querySelector("[data-mock-fill]");
+    const icon = vehicleEl.querySelector(".map-vehicle-icon");
+    const started = performance.now();
+    let lastText = 0;
+    const frame = (now) => {
+      const t = (now - started) % (cycleMs + holdMs);
+      const f = Math.min(1, t / cycleMs);
+      const pos = at(f);
+      vehicle.setPosition(pos);
+      const ahead = at(Math.min(0.999, f) + 0.001);
+      if (spherical) icon.style.transform = `rotate(${spherical.computeHeading(f >= 0.999 ? at(0.998) : pos, ahead)}deg)`;
+      traveled.setPath([o, pos]);
+      remaining.setPath([pos, d]);
+      if (fillEl) fillEl.style.width = `${f * 100}%`;
+      if (now - lastText > 200) {
+        const covered = distance * f;
+        const left = distance - covered;
+        if (coveredEl) coveredEl.textContent = `${Math.round(covered).toLocaleString()} km`;
+        if (remainingEl) remainingEl.textContent = `${Math.round(left).toLocaleString()} km`;
+        if (etaEl) etaEl.textContent = f >= 1 ? "Arrived" : formatDuration(left / speed);
+        lastText = now;
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+  if ("IntersectionObserver" in window) {
+    const showcaseObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        showcaseObserver.disconnect();
+        startShowcase();
+      }
+    }, { rootMargin: "200px" });
+    showcaseObserver.observe(showcaseMap);
+  } else {
+    startShowcase();
+  }
+}
