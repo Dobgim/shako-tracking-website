@@ -57,15 +57,27 @@ if (menuToggle && primaryNav) {
 
 const statusLabels = {
   booked: "Booked",
+  pending_pickup: "Pending pickup",
   picked_up: "Picked up",
+  at_origin_hub: "At origin hub",
+  departed_facility: "Departed facility",
   in_transit: "In transit",
+  arrived_at_hub: "Arrived at hub",
   customs: "In customs",
+  customs_cleared: "Customs cleared",
+  on_hold: "On hold",
+  awaiting_payment: "Awaiting payment",
   out_for_delivery: "Out for delivery",
+  delivery_attempted: "Delivery attempted",
+  ready_for_pickup: "Ready for pickup",
   delivered: "Delivered",
   delayed: "Delayed",
   exception: "Needs attention",
+  returned_to_sender: "Returned to sender",
   cancelled: "Cancelled"
 };
+
+const activeMovingStatuses = new Set(["picked_up", "departed_facility", "in_transit", "customs_cleared", "out_for_delivery"]);
 
 const shipmentModes = {
   air_freight: { label: "Air freight", speedKmh: 850, movingLabel: "In flight" },
@@ -136,14 +148,26 @@ function computeProgressState(shipment, events, distanceKm) {
 
   switch (shipment.status) {
     case "booked":
+    case "pending_pickup":
       percent = 0;
-      stateNote = "Booked at origin · awaiting pickup";
+      stateNote = shipment.status === "pending_pickup" ? "Pending pickup at origin" : "Booked at origin · awaiting pickup";
       break;
     case "picked_up":
       percent = Math.min(8, Math.max(3, rawPct));
       speedDisplay = Math.round(mode.speedKmh * 0.5);
       moving = true;
-      stateNote = `Picked up · departing origin`;
+      stateNote = "Picked up · departing origin";
+      break;
+    case "at_origin_hub":
+      percent = 10;
+      speedDisplay = 0;
+      stateNote = "Processed at origin hub";
+      break;
+    case "departed_facility":
+      percent = Math.min(35, Math.max(12, rawPct));
+      speedDisplay = mode.speedKmh;
+      moving = true;
+      stateNote = `Departed facility · ${mode.speedKmh} km/h`;
       break;
     case "in_transit":
       percent = Math.min(91, Math.max(10, rawPct));
@@ -151,16 +175,47 @@ function computeProgressState(shipment, events, distanceKm) {
       moving = true;
       stateNote = `${mode.movingLabel} · ${mode.speedKmh} km/h`;
       break;
+    case "arrived_at_hub":
+      percent = Math.min(78, Math.max(45, rawPct));
+      speedDisplay = 0;
+      stateNote = "Arrived at transit hub";
+      break;
     case "customs":
       percent = Math.min(78, Math.max(48, rawPct));
       speedDisplay = 0;
       stateNote = "Paused at customs clearance";
+      break;
+    case "customs_cleared":
+      percent = Math.min(88, Math.max(60, rawPct));
+      speedDisplay = mode.speedKmh;
+      moving = true;
+      stateNote = `Customs cleared · ${mode.speedKmh} km/h`;
+      break;
+    case "on_hold":
+      percent = Math.min(85, Math.max(12, rawPct));
+      speedDisplay = 0;
+      stateNote = "On hold · paused until released";
+      break;
+    case "awaiting_payment":
+      percent = Math.min(85, Math.max(8, rawPct));
+      speedDisplay = 0;
+      stateNote = "Paused · awaiting payment";
       break;
     case "out_for_delivery":
       percent = Math.min(98, Math.max(92, rawPct));
       speedDisplay = Math.min(mode.speedKmh, 45);
       moving = true;
       stateNote = "Out for final delivery";
+      break;
+    case "delivery_attempted":
+      percent = 95;
+      speedDisplay = 0;
+      stateNote = "Delivery attempted · awaiting redelivery";
+      break;
+    case "ready_for_pickup":
+      percent = 98;
+      speedDisplay = 0;
+      stateNote = "Ready for pickup at destination";
       break;
     case "delivered":
       percent = 100;
@@ -176,6 +231,11 @@ function computeProgressState(shipment, events, distanceKm) {
       percent = Math.min(85, Math.max(14, rawPct));
       speedDisplay = 0;
       stateNote = "Exception · paused pending review";
+      break;
+    case "returned_to_sender":
+      percent = 0;
+      speedDisplay = 0;
+      stateNote = "Returned to sender";
       break;
     case "cancelled":
       percent = 0;
@@ -403,7 +463,7 @@ async function mountLiveMap(card, shipment, events) {
     }
   };
 
-  if (["picked_up", "in_transit", "out_for_delivery"].includes(shipment.status)) {
+  if (activeMovingStatuses.has(shipment.status)) {
     const timer = setInterval(updateTick, 1000);
     liveTimers.push(timer);
   }
@@ -496,7 +556,7 @@ function renderShipmentResult(reference, data) {
     : "Contact support for an estimated delivery date";
   const currentStatus = statusLabels[shipment.status] || "Shipment update";
   const mode = getShipmentMode(shipment.shipment_type);
-  const isActive = ["picked_up", "in_transit", "out_for_delivery"].includes(shipment.status);
+  const isActive = activeMovingStatuses.has(shipment.status);
   return `<div class="tracking-result-card" data-shipment-card="${escapeHtml(reference)}">
     <div class="result-topline"><span class="result-label">TRACKING · ${escapeHtml(reference)}</span><span class="status-pill">${escapeHtml(currentStatus)}</span></div>
     <h3>${escapeHtml(latestEvent?.remark || currentStatus)}</h3>

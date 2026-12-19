@@ -10,7 +10,27 @@ const PORT = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65
 const HOST = process.env.HOST || "127.0.0.1";
 const sessionCookie = "northstar_admin_session";
 const sessionLifetimeMs = 8 * 60 * 60 * 1000;
-const allowedStatuses = new Set(["booked", "picked_up", "in_transit", "customs", "out_for_delivery", "delivered", "delayed", "exception", "cancelled"]);
+const allowedStatuses = new Set([
+  "booked",
+  "pending_pickup",
+  "picked_up",
+  "at_origin_hub",
+  "departed_facility",
+  "in_transit",
+  "arrived_at_hub",
+  "customs",
+  "customs_cleared",
+  "on_hold",
+  "awaiting_payment",
+  "out_for_delivery",
+  "delivery_attempted",
+  "ready_for_pickup",
+  "delivered",
+  "delayed",
+  "exception",
+  "returned_to_sender",
+  "cancelled"
+]);
 const allowedPaymentStatuses = new Set(["pending", "paid", "refunded", "not_required"]);
 const allowedShipmentTypes = new Set(["parcel", "pallet", "container", "ocean_freight", "air_freight", "road_freight", "rail_freight", "specialist"]);
 const loginAttempts = new Map();
@@ -303,7 +323,7 @@ async function adminSummary() {
   const counts = await db.get(`
     SELECT
       COUNT(*) AS total,
-      SUM(CASE WHEN status IN ('picked_up', 'in_transit', 'customs', 'out_for_delivery') THEN 1 ELSE 0 END) AS in_transit,
+      SUM(CASE WHEN status IN ('picked_up', 'at_origin_hub', 'departed_facility', 'in_transit', 'arrived_at_hub', 'customs', 'customs_cleared', 'out_for_delivery') THEN 1 ELSE 0 END) AS in_transit,
       SUM(CASE WHEN status = 'delivered' THEN 1 ELSE 0 END) AS delivered,
       SUM(CASE WHEN payment_status = 'pending' THEN 1 ELSE 0 END) AS payment_pending
     FROM shipments
