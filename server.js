@@ -483,19 +483,29 @@ async function handleApi(request, response, url) {
     const admin = await requireAdmin(request);
     const body = await readJson(request);
     const currentPassword = normalizeText(body.currentPassword, "Current password", 1024, true);
-    const newPassword = normalizeText(body.newPassword, "New password", 1024, true);
-    if (newPassword.length < 12) fail(400, "New password must contain at least 12 characters.");
-    const record = await db.get("SELECT password_salt, password_hash FROM admins WHERE id = ?", [admin.id]);
+    const newPassword = normalizeText(body.newPassword, "New password", 1024);
+    const newEmail = normalizeEmail(body.newEmail, "Admin email");
+    const record = await db.get("SELECT email, password_salt, password_hash FROM admins WHERE id = ?", [admin.id]);
     const candidate = crypto.scryptSync(currentPassword, record.password_salt, 64);
     const expected = Buffer.from(record.password_hash, "hex");
     if (!crypto.timingSafeEqual(candidate, expected)) fail(401, "Current password is incorrect.");
-    if (currentPassword === newPassword) fail(400, "Choose a new password different from your current password.");
-    const salt = crypto.randomBytes(16).toString("hex");
-    const passwordHash = crypto.scryptSync(newPassword, salt, 64).toString("hex");
-    await db.run("UPDATE admins SET password_salt = ?, password_hash = ? WHERE id = ?", [salt, passwordHash, admin.id]);
+    const emailChanged = Boolean(newEmail) && newEmail !== record.email;
+    if (newPassword && newPassword.length < 12) fail(400, "New password must contain at least 12 characters.");
+    const passwordChanged = Boolean(newPassword) && newPassword !== currentPassword;
+    if (!emailChanged && !passwordChanged) fail(400, "Enter a new email address or a new password.");
+    if (emailChanged && await db.get("SELECT id FROM admins WHERE email = ? AND id <> ?", [newEmail, admin.id])) {
+      fail(409, "Another admin account already uses that email address.");
+    }
+    if (emailChanged) await db.run("UPDATE admins SET email = ? WHERE id = ?", [newEmail, admin.id]);
+    if (passwordChanged) {
+      const salt = crypto.randomBytes(16).toString("hex");
+      const passwordHash = crypto.scryptSync(newPassword, salt, 64).toString("hex");
+      await db.run("UPDATE admins SET password_salt = ?, password_hash = ? WHERE id = ?", [salt, passwordHash, admin.id]);
+    }
     await db.run("DELETE FROM sessions WHERE admin_id = ?", [admin.id]);
     clearSessionCookie(response);
-    sendJson(response, 200, { message: "Password changed. Sign in again with your new password." });
+    const what = emailChanged && passwordChanged ? "Email and password" : emailChanged ? "Admin email" : "Password";
+    sendJson(response, 200, { message: `${what} changed. Sign in again with your new details.` });
     return true;
   }
 

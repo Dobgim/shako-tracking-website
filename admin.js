@@ -59,6 +59,8 @@ function showWorkspace(email) {
   const emailLabel = document.querySelector("[data-admin-email]");
   emailLabel.textContent = email;
   emailLabel.hidden = false;
+  const emailInput = document.querySelector("[data-admin-email-input]");
+  if (emailInput) emailInput.value = email;
   setLoginMessage("");
   showNotice("");
 }
@@ -317,7 +319,7 @@ document.querySelector("[data-password-form]").addEventListener("submit", async 
   try {
     const data = await api("/api/admin/password", {
       method: "POST",
-      body: JSON.stringify({ currentPassword: values.currentPassword, newPassword: values.newPassword })
+      body: JSON.stringify({ currentPassword: values.currentPassword, newPassword: values.newPassword, newEmail: values.newEmail })
     });
     form.reset();
     showLogin(data.message);
