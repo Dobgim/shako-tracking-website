@@ -512,7 +512,8 @@ const contentTypes = new Map([
   [".html", "text/html; charset=utf-8"],
   [".css", "text/css; charset=utf-8"],
   [".js", "text/javascript; charset=utf-8"],
-  [".svg", "image/svg+xml"]
+  [".svg", "image/svg+xml"],
+  [".png", "image/png"]
 ]);
 
 function serveStatic(request, response, url) {
@@ -544,6 +545,92 @@ function serveStatic(request, response, url) {
   fs.createReadStream(filePath).pipe(response);
 }
 
+const previewStatusLabels = {
+  booked: "Booked", pending_pickup: "Pending pickup", picked_up: "Picked up", at_origin_hub: "At origin hub",
+  departed_facility: "Departed facility", in_transit: "In transit", arrived_at_hub: "Arrived at hub",
+  customs: "In customs", customs_cleared: "Customs cleared", on_hold: "On hold", awaiting_payment: "Awaiting payment",
+  out_for_delivery: "Out for delivery", delivery_attempted: "Delivery attempted", ready_for_pickup: "Ready for pickup",
+  delivered: "Delivered", delayed: "Delayed", exception: "Needs attention", returned_to_sender: "Returned to sender",
+  cancelled: "Cancelled"
+};
+const previewModeLabels = {
+  air_freight: "Air freight", ocean_freight: "Ocean freight", container: "Container shipment", rail_freight: "Rail freight",
+  road_freight: "Road freight", parcel: "Parcel", pallet: "Pallet freight", specialist: "Specialist cargo"
+};
+
+function escapeAttr(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
+
+function clip(value, max) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+function previewDate(value) {
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+// tracking.html is served through here so a shared tracking link previews the shipment itself
+// (status, route, estimated delivery) in messaging apps and social networks.
+async function serveTrackingPage(request, response, url) {
+  let page = fs.readFileSync(path.join(ROOT, "tracking.html"), "utf8");
+  const numbers = (url.searchParams.get("number") || "").split(",").map((v) => v.trim().toUpperCase()).filter(Boolean);
+  const trackingNumber = numbers.length === 1 && numbers[0].length <= 64 ? numbers[0] : "";
+  if (trackingNumber) {
+    const shipment = await db.get(
+      "SELECT id, tracking_number, origin, destination, shipment_type, status, estimated_delivery, quantity, package_weight FROM shipments WHERE tracking_number = ?",
+      [trackingNumber]
+    ).catch(() => null);
+    const proto = String(request.headers["x-forwarded-proto"] || "http").split(",")[0].trim();
+    const host = request.headers["x-forwarded-host"] || request.headers.host || "localhost";
+    const pageUrl = `${proto}://${host}/tracking.html?number=${encodeURIComponent(trackingNumber)}`;
+    let title;
+    let description;
+    if (shipment) {
+      const latest = await db.get(
+        "SELECT location, event_at FROM shipment_events WHERE shipment_id = ? ORDER BY event_at DESC, id DESC LIMIT 1",
+        [shipment.id]
+      ).catch(() => null);
+      const status = previewStatusLabels[shipment.status] || shipment.status;
+      const mode = previewModeLabels[shipment.shipment_type] || "Shipment";
+      const parts = [`${mode} from ${clip(shipment.origin, 60)} to ${clip(shipment.destination, 70)}.`, `Status: ${status}.`];
+      if (shipment.status === "delivered") parts.push("Delivered.");
+      else if (shipment.estimated_delivery) parts.push(`Estimated delivery: ${previewDate(shipment.estimated_delivery)}.`);
+      if (latest?.location) parts.push(`Last update: ${clip(latest.location, 50)}, ${previewDate(latest.event_at)}.`);
+      const pieces = Number(shipment.quantity || 1);
+      parts.push(`${pieces} ${pieces === 1 ? "package" : "packages"}${shipment.package_weight ? ` · ${shipment.package_weight} kg` : ""}.`);
+      parts.push("Open the link to follow the package live on the map with distance covered, speed and arrival time.");
+      title = `Shipment ${shipment.tracking_number} · ${status} | Northstar Logistics`;
+      description = parts.join(" ");
+    } else {
+      title = `Track shipment ${trackingNumber} | Northstar Logistics`;
+      description = `Live tracking for Northstar Logistics shipment ${trackingNumber}. Open the link to see its current status, position on the map and estimated arrival.`;
+    }
+    const t = escapeAttr(title);
+    const d = escapeAttr(description);
+    page = page
+      .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+      .replace(/(<meta name="description" content=")[^"]*(")/, `$1${d}$2`)
+      .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${t}$2`)
+      .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${d}$2`)
+      .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${escapeAttr(pageUrl)}$2`)
+      .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${t}$2`)
+      .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${d}$2`);
+  }
+  const body = Buffer.from(page, "utf8");
+  // Google Maps JS needs a wider policy than the rest of the site (tiles, fonts, workers from Google hosts).
+  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-eval' blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src blob:; frame-src https://*.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+  response.writeHead(200, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Length": body.length,
+    "Cache-Control": "no-cache",
+    "X-Content-Type-Options": "nosniff"
+  });
+  response.end(request.method === "HEAD" ? undefined : body);
+}
+
 async function handleRequest(request, response) {
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   response.setHeader("X-Frame-Options", "DENY");
@@ -554,6 +641,10 @@ async function handleRequest(request, response) {
     const handled = await handleApi(request, response, url);
     if (handled) return;
     if (request.method !== "GET" && request.method !== "HEAD") fail(405, "Method not allowed.");
+    if (url.pathname === "/tracking.html" || url.pathname === "/tracking") {
+      await serveTrackingPage(request, response, url);
+      return;
+    }
     serveStatic(request, response, url);
   } catch (error) {
     const status = error instanceof HttpError ? error.status : 500;
