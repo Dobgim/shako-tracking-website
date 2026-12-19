@@ -263,7 +263,12 @@ document.querySelector("[data-create-form]").addEventListener("submit", async (e
     form.reset();
     form.elements.quantity.value = "1";
     form.elements.shippingFee.value = "0";
-    const successMessage = `Shipment created. Tracking reference: ${data.shipment.tracking_number} · Order: ${data.shipment.order_reference}`;
+    const emails = data.emails || {};
+    let emailNote = "";
+    if (emails.sent?.length) emailNote += ` · Email sent to ${emails.sent.join(" and ")}`;
+    if (emails.failed?.length) emailNote += ` · Email FAILED for ${emails.failed.join(" and ")}`;
+    if (emails.skipped) emailNote += ` · No email sent: ${emails.skipped}`;
+    const successMessage = `Shipment created. Tracking reference: ${data.shipment.tracking_number} · Order: ${data.shipment.order_reference}${emailNote}`;
     showView("shipments");
     showNotice(successMessage);
     await loadShipments();

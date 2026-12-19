@@ -1070,3 +1070,6 @@ h1, h2, h3 { font-family: var(--display); }
 .showcase-visual.is-live .mock-bar span { animation: none; transition: width .2s linear; }
 .mock-map .map-pin-label { padding: 6px 12px 7px; }
 .mock-map .map-pin-label strong { font-size: 13px; }
+
+.form-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-feedback.is-error { color: #b91c1c; }

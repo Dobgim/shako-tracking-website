@@ -789,15 +789,39 @@ if (pendingRefs && document.querySelector("[data-tracking-result]")) {
   }
 }
 
-document.querySelectorAll("[data-demo-form]").forEach((form) => {
-  form.addEventListener("submit", (event) => {
+document.querySelectorAll("[data-contact-form]").forEach((form) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const feedback = form.querySelector("[data-form-feedback]");
+    const submit = form.querySelector('button[type="submit"]');
+    const payload = Object.fromEntries(new FormData(form));
+    payload.page = form.dataset.page || document.title;
     if (feedback) {
-      feedback.textContent = form.dataset.success || "Thanks — this demo form is ready to connect to your support inbox.";
-      feedback.classList.add("is-success");
+      feedback.textContent = "Sending your message…";
+      feedback.classList.remove("is-success", "is-error");
     }
-    form.reset();
+    if (submit) submit.disabled = true;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Your message could not be sent. Please try again.");
+      if (feedback) {
+        feedback.textContent = form.dataset.success || "Thank you — your message has been sent.";
+        feedback.classList.add("is-success");
+      }
+      form.reset();
+    } catch (error) {
+      if (feedback) {
+        feedback.textContent = `${error.message} You can also email ${siteInfo.email}.`;
+        feedback.classList.add("is-error");
+      }
+    } finally {
+      if (submit) submit.disabled = false;
+    }
   });
 });
 

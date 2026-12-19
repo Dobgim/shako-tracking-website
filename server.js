@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
 const db = require("./db");
+const mailer = require("./mailer");
 
 const ROOT = __dirname;
 const parsedPort = Number.parseInt(process.env.PORT || "3000", 10);
@@ -34,6 +35,17 @@ const allowedStatuses = new Set([
 const allowedPaymentStatuses = new Set(["pending", "paid", "refunded", "not_required"]);
 const allowedShipmentTypes = new Set(["parcel", "pallet", "container", "ocean_freight", "air_freight", "road_freight", "rail_freight", "specialist"]);
 const loginAttempts = new Map();
+const contactAttempts = new Map();
+
+function takeContactAttempt(request) {
+  const forwarded = (request.headers["x-forwarded-for"] || "").toString().split(",")[0].trim();
+  const address = forwarded || request.socket?.remoteAddress || "unknown";
+  const now = Date.now();
+  const recent = (contactAttempts.get(address) || []).filter((timestamp) => now - timestamp < 60 * 60 * 1000);
+  if (recent.length >= 5) fail(429, "You have sent several messages already. Please wait a while, or email us directly.");
+  recent.push(now);
+  contactAttempts.set(address, recent);
+}
 const movingStatuses = new Set(db.MOVING_STATUSES);
 
 // Progress is stored as the total time a shipment has spent moving. Pausing (e.g. on hold) banks the
@@ -364,9 +376,40 @@ async function handleApi(request, response, url) {
     return true;
   }
 
+  if (pathname === "/api/contact" && request.method === "POST") {
+    const body = await readJson(request);
+    // Hidden field real visitors never fill in; bots usually do. Pretend success so they move on.
+    if (body.website) {
+      sendJson(response, 200, { ok: true });
+      return true;
+    }
+    const input = {
+      name: normalizeText(body.name, "Your name", 120, true),
+      email: normalizeEmail(body.email, "Email address"),
+      phone: normalizeText(body.phone, "Phone", 40),
+      topic: normalizeText(body.topic, "Topic", 80),
+      plan: normalizeText(body.plan, "Plan", 80),
+      reference: normalizeText(body.reference, "Tracking number", 64),
+      message: normalizeText(body.message, "Message", 5000),
+      page: normalizeText(body.page, "Page", 80)
+    };
+    if (!input.email) fail(400, "Enter your email address so we can reply.");
+    if (!input.message && !input.plan) fail(400, "Enter a message.");
+    takeContactAttempt(request);
+    if (!mailer.isConfigured()) fail(503, "Our message service is not available right now. Please email us directly.");
+    try {
+      await mailer.sendContactMessage(input);
+    } catch (error) {
+      console.error("Contact message failed:", error.message);
+      fail(502, "Your message could not be sent right now. Please try again or email us directly.");
+    }
+    sendJson(response, 200, { ok: true });
+    return true;
+  }
+
   if (pathname === "/api/health" && request.method === "GET") {
     await db.ensureReady();
-    sendJson(response, 200, { status: "ok", database: db.engine });
+    sendJson(response, 200, { status: "ok", database: db.engine, email: mailer.isConfigured() ? "configured" : "not configured" });
     return true;
   }
 
@@ -472,7 +515,14 @@ async function handleApi(request, response, url) {
   if (pathname === "/api/admin/shipments" && request.method === "POST") {
     await requireAdmin(request);
     const shipment = await shipmentCreate(await readJson(request));
-    sendJson(response, 201, { shipment });
+    let emails;
+    try {
+      emails = await mailer.sendShipmentCreated(shipment);
+    } catch (error) {
+      console.error("Shipment emails failed:", error.message);
+      emails = { sent: [], failed: [], skipped: "Email could not be sent." };
+    }
+    sendJson(response, 201, { shipment, emails });
     return true;
   }
 
