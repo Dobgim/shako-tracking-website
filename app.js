@@ -1,7 +1,7 @@
 // Business contact details shown across the site. Fill in phone, WhatsApp and address to show them in
 // the footer, the top bar and a floating chat button; empty values are simply hidden.
 const siteInfo = {
-  email: "hello@continentalfreightxpress.com",
+  email: "info@continentalfreightxpress.com",
   phone: "",
   whatsapp: "",
   address: "",
@@ -25,7 +25,7 @@ const currentPage = location.pathname.split("/").pop() || "index.html";
 const header = document.querySelector("[data-site-header]");
 if (header) {
   header.innerHTML = `
-    <div class="topbar"><div class="container topbar-inner"><span>GLOBAL FREIGHT, PERSONAL SERVICE <span class="topbar-hours">· SUPPORT ${siteInfo.hours.toUpperCase()}</span></span><a href="mailto:hello@continentalfreightxpress.com">Need a hand? Talk to our team ${icon("arrow")}</a></div></div>
+    <div class="topbar"><div class="container topbar-inner"><span>GLOBAL FREIGHT, PERSONAL SERVICE <span class="topbar-hours">· SUPPORT ${siteInfo.hours.toUpperCase()}</span></span><a href="mailto:info@continentalfreightxpress.com">Need a hand? Talk to our team ${icon("arrow")}</a></div></div>
     <header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="index.html" aria-label="Continental Freight Xpress home"><span class="brand-mark">${icon("brandmark")}</span><span class="brand-name">CONTINENTAL<small>FREIGHT XPRESS</small></span></a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span><span class="sr-only">Toggle navigation</span></button>

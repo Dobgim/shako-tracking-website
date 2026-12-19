@@ -4,7 +4,7 @@ const nodemailer = require("nodemailer");
 
 const BRAND = "Continental Freight Xpress";
 const SITE_URL = (process.env.SITE_URL || "https://continentalfreightxpress.com").replace(/\/+$/, "");
-const SUPPORT_EMAIL = process.env.SMTP_USER || "hello@continentalfreightxpress.com";
+const SUPPORT_EMAIL = process.env.SMTP_USER || "info@continentalfreightxpress.com";
 
 let transporter = null;
 
