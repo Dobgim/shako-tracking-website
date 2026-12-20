@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 Continental Freight Xpress. All rights reserved. Proprietary and confidential. Unauthorized copying, cloning, modification or distribution of this file, via any medium, is strictly prohibited. See https://continentalfreightxpress.com/terms.html */
 window.CFX_TEAM = {
   founder: {
     name: "Founder",

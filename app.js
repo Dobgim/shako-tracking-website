@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 Continental Freight Xpress. All rights reserved. Proprietary and confidential. Unauthorized copying, cloning, modification or distribution of this file, via any medium, is strictly prohibited. See https://continentalfreightxpress.com/terms.html */
 // Business contact details shown across the site. Fill in phone, WhatsApp and address to show them in
 // the footer, the top bar and a floating chat button; empty values are simply hidden.
 const siteInfo = {
@@ -49,9 +50,9 @@ if (footer) {
         </div></div>
       <div class="footer-links"><h2>Services</h2><a href="services.html#air">Air freight</a><a href="services.html#ocean">Ocean & container</a><a href="services.html#ground">Road & rail freight</a><a href="services.html#specialist">Specialist cargo</a></div>
       <div class="footer-links"><h2>Explore</h2><a href="about.html">About Continental Freight Xpress</a><a href="services.html">Shipping services</a><a href="tracking.html">Track a shipment</a><a href="membership.html">Membership</a></div>
-      <div class="footer-links"><h2>Here for you</h2><a href="faq.html">Frequently asked questions</a><a href="policies.html">Customer policies</a><a href="contact.html">Contact our team</a><a href="policies.html#claims">Refunds & claims</a></div>
+      <div class="footer-links"><h2>Here for you</h2><a href="faq.html">Frequently asked questions</a><a href="policies.html">Customer policies</a><a href="contact.html">Contact our team</a><a href="policies.html#claims">Refunds & claims</a><a href="terms.html">Terms & conditions</a></div>
       <div class="footer-news"><p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> ON YOUR ROUTE</p><p>Better shipping begins with a better conversation.</p><a class="text-link text-link-yellow" href="contact.html">Let’s talk ${icon("arrow")}</a></div>
-    </div><div class="container footer-bottom"><span>© <span data-year></span> Continental Freight Xpress. All rights reserved.</span><span>Clear updates. Fair terms. Real people.</span><a href="policies.html">Privacy & service policies</a></div></footer>`;
+    </div><div class="container footer-bottom"><span>© <span data-year></span> Continental Freight Xpress. All rights reserved. Copying or cloning this website is prohibited.</span><span>Clear updates. Fair terms. Real people.</span><span><a href="terms.html">Terms & conditions</a> · <a href="policies.html">Privacy & service policies</a></span></div></footer>`;
   if (siteInfo.whatsapp || siteInfo.phone) {
     const chat = document.createElement("a");
     chat.className = "float-contact";

@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 Continental Freight Xpress. All rights reserved. Proprietary and confidential. Unauthorized copying, cloning, modification or distribution of this file, via any medium, is strictly prohibited. See https://continentalfreightxpress.com/terms.html */
 /* Shared invoice + receipt renderer for the tracking page and the admin dashboard.
    Needs assets/vendor/qrcode.min.js and assets/vendor/JsBarcode.code128.min.js. */
 (function () {

@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 Continental Freight Xpress. All rights reserved. Proprietary and confidential. Unauthorized copying, cloning, modification or distribution of this file, via any medium, is strictly prohibited. See https://continentalfreightxpress.com/terms.html */
 :root {
   --navy: #071b32;
   --navy-2: #0c2745;
@@ -1156,3 +1157,20 @@ h1, h2, h3 { font-family: var(--display); }
 .summary-cost strong { color: var(--yellow); font: 800 20px var(--display); }
 .summary-cost span { margin-left: auto; padding: 5px 10px; border-radius: 99px; background: rgba(255,255,255,.1); font: 700 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 @media (max-width: 720px) { .summary-package { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Terms & Conditions ---------- */
+.terms-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(32px, 5vw, 70px); align-items: start; }
+.terms-toc { position: sticky; top: 110px; display: grid; gap: 4px; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.terms-toc a { padding: 7px 10px; border-radius: 8px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.terms-toc a:hover { background: #fff; color: var(--blue); }
+.terms-body { max-width: 780px; }
+.terms-callout { display: grid; gap: 6px; margin-bottom: 34px; padding: 20px 24px; border-left: 4px solid var(--yellow); border-radius: 10px; background: #071b32; color: #d3dce5; font-size: 14px; line-height: 1.6; }
+.terms-callout strong { color: #fff; font: 800 16px var(--display); }
+.terms-section { padding: 26px 0; border-top: 1px solid var(--line); scroll-margin-top: 110px; }
+.terms-section h2 { margin: 0 0 12px; color: var(--navy); font-size: clamp(21px, 2.2vw, 26px); letter-spacing: -.03em; }
+.terms-section p { margin: 0 0 12px; color: #3d4f63; font-size: 15px; line-height: 1.75; }
+.terms-section a { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.terms-list { display: grid; gap: 9px; margin: 0 0 14px; padding-left: 20px; color: #3d4f63; font-size: 15px; line-height: 1.65; }
+.terms-list li::marker { color: var(--yellow); }
+.terms-updated { margin-top: 18px !important; color: var(--muted) !important; font-size: 13px !important; }
+@media (max-width: 900px) { .terms-layout { grid-template-columns: 1fr; } .terms-toc { position: static; } }

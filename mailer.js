@@ -1,3 +1,4 @@
+/*! Copyright (c) 2026 Continental Freight Xpress. All rights reserved. Proprietary and confidential. Unauthorized copying, cloning, modification or distribution of this file, via any medium, is strictly prohibited. See https://continentalfreightxpress.com/terms.html */
 // Outgoing email through the company mailbox (Hostinger SMTP by default).
 // Credentials come only from environment variables: SMTP_USER and SMTP_PASS are required.
 const nodemailer = require("nodemailer");
