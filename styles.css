@@ -1040,7 +1040,7 @@ h1, h2, h3 { font-family: var(--display); }
 .footer-info .icon { width: 15px; height: 15px; color: var(--yellow); }
 .footer-info a:hover { color: var(--yellow); }
 .topbar-hours { color: #b7c4d2; }
-.float-contact { position: fixed; right: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 99px; background: #16a34a; color: #fff; font: 700 13px var(--sans); box-shadow: 0 10px 26px rgba(0,0,0,.25); transition: transform .2s ease; }
+.float-contact { position: fixed; left: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 99px; background: #16a34a; color: #fff; font: 700 13px var(--sans); box-shadow: 0 10px 26px rgba(0,0,0,.25); transition: transform .2s ease; }
 .float-contact:hover { transform: translateY(-3px); }
 .float-contact i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: pulse-dot 1.6s infinite; }
 

@@ -713,7 +713,7 @@ async function serveTrackingPage(request, response, url) {
   }
   const body = Buffer.from(page, "utf8");
   // Google Maps JS needs a wider policy than the rest of the site (tiles, fonts, workers from Google hosts).
-  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-eval' blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src blob:; frame-src https://*.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob: https://images.unsplash.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com https://*.tawk.to https://cdn.jsdelivr.net https://tawk.link https://s3.amazonaws.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.tawk.to; font-src 'self' data: https://fonts.gstatic.com https://*.tawk.to; script-src 'self' 'unsafe-eval' blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.tawk.to https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://*.googleapis.com https://*.google.com https://*.gstatic.com https://*.tawk.to wss://*.tawk.to; worker-src blob:; frame-src https://*.google.com https://*.tawk.to; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   response.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Length": body.length,
@@ -727,7 +727,7 @@ async function handleRequest(request, response) {
   response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   response.setHeader("X-Frame-Options", "DENY");
   response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com https://maps.googleapis.com https://maps.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; connect-src 'self' https://maps.googleapis.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+  response.setHeader("Content-Security-Policy", "default-src 'self'; img-src 'self' https://images.unsplash.com https://maps.googleapis.com https://maps.gstatic.com data: https://*.tawk.to https://cdn.jsdelivr.net https://tawk.link https://s3.amazonaws.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.tawk.to; font-src 'self' https://fonts.gstatic.com data: https://*.tawk.to; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com https://*.tawk.to https://cdn.jsdelivr.net; connect-src 'self' https://maps.googleapis.com https://*.tawk.to wss://*.tawk.to; frame-src https://*.tawk.to; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   try {
     const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
     const handled = await handleApi(request, response, url);
