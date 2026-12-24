@@ -891,6 +891,44 @@ h1, h2, h3 { font-family: var(--display); }
   .inv-party, .inv-facts, .inv-receipt { break-inside: avoid; }
 }
 
+/* ---------- Thermal POS Receipt Layout ---------- */
+.pos-receipt-sheet { width: min(440px, 100%); padding: 22px 24px 28px; background: #f3f4f6; }
+.pos-receipt {
+  background: #ffffff;
+  color: #111827;
+  padding: 26px 22px 24px;
+  font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 8px 24px rgba(7, 27, 50, 0.12);
+}
+.pos-head { text-align: center; margin-bottom: 14px; }
+.pos-logo { display: block; height: 42px; width: auto; margin: 0 auto 10px; }
+.pos-address { margin: 0; font-size: 11px; line-height: 1.45; letter-spacing: 0.03em; color: #1f2937; }
+.pos-datetime { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+.pos-rule { border: 0; border-top: 1px dashed #6b7280; margin: 10px 0; }
+.pos-cols { display: grid; grid-template-columns: 1.5fr 0.45fr 0.85fr 0.9fr; gap: 6px; align-items: start; }
+.pos-cols-head { font-weight: 700; font-size: 11.5px; padding-bottom: 6px; border-bottom: 1px dashed #9ca3af; margin-bottom: 10px; }
+.pos-c { text-align: center; }
+.pos-r { text-align: right; white-space: nowrap; }
+.pos-item { margin-bottom: 12px; }
+.pos-item-top { font-weight: 700; margin-bottom: 4px; }
+.pos-item-sub { padding-left: 12px; font-size: 11.5px; color: #1f2937; }
+.pos-indent { padding-left: 14px; }
+.pos-track-num { font-weight: 700; letter-spacing: 0.04em; word-break: break-all; }
+.pos-total-row { display: flex; justify-content: space-between; font-weight: 700; font-size: 13px; padding: 4px 0; }
+.pos-notices { text-align: center; font-size: 11px; color: #1f2937; margin: 12px 0; }
+.pos-notices p { margin: 0 0 12px; }
+.pos-qr { margin: 12px auto 14px; width: 128px; text-align: center; }
+.pos-qr svg { display: block; width: 100%; height: auto; }
+.pos-qr figcaption { margin-top: 6px; font-size: 10px; color: #4b5563; }
+.pos-foot { border-top: 1px dashed #9ca3af; padding-top: 10px; font-size: 11px; color: #1f2937; display: grid; gap: 2px; }
+@media print {
+  .pos-receipt-sheet { width: 80mm; padding: 0; background: #fff; }
+  .pos-receipt { border: 0; box-shadow: none; padding: 8px; }
+}
+
 /* ---------- Home hero slideshow ---------- */
 .hero-home { background-image: none; min-height: 680px; }
 .hero-slides { position: absolute; inset: 0; overflow: hidden; }

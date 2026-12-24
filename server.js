@@ -355,18 +355,21 @@ async function shipmentUpdate(id, body) {
   const publicRemark = body.trackingRemark === undefined ? "" : normalizeText(body.trackingRemark, "Tracking update", 500);
   const internalRemark = body.remark === undefined ? existing.remark : normalizeText(body.remark, "Internal remark", 1000);
   const estimate = body.estimatedDelivery === undefined ? existing.estimated_delivery : normalizeOptionalDate(body.estimatedDelivery, "Estimated delivery");
+  const shippingFee = body.shippingFee === undefined || body.shippingFee === "" ? Number(existing.shipping_fee || 0) : normalizeNumber(body.shippingFee, "Shipping fee", { min: 0, max: 99999999 });
+  const currency = body.currency === undefined ? existing.currency : normalizeText(body.currency, "Currency", 3, true).toUpperCase();
   if (!allowedStatuses.has(status)) fail(400, "Select a valid shipment status.");
   if (!allowedPaymentStatuses.has(paymentStatus)) fail(400, "Select a valid payment status.");
+  if (!/^[A-Z]{3}$/.test(currency)) fail(400, "Currency must be a three-letter code.");
 
   const updatedAt = new Date().toISOString();
   const transit = status === existing.status && existing.moving_since
     ? { transitMs: Number(existing.transit_ms || 0), movingSince: existing.moving_since }
     : nextTransitState(existing, status, updatedAt);
   await db.run(`
-    UPDATE shipments SET status = ?, payment_status = ?, estimated_delivery = ?, remark = ?,
+    UPDATE shipments SET status = ?, payment_status = ?, estimated_delivery = ?, shipping_fee = ?, currency = ?, remark = ?,
       transit_ms = ?, moving_since = ?, updated_at = ?
     WHERE id = ?
-  `, [status, paymentStatus, estimate, internalRemark, transit.transitMs, transit.movingSince, updatedAt, id]);
+  `, [status, paymentStatus, estimate, shippingFee, currency, internalRemark, transit.transitMs, transit.movingSince, updatedAt, id]);
   if (body.status !== undefined || body.location !== undefined || publicRemark) {
     const eventRemark = publicRemark || `Shipment status updated to ${status.replaceAll("_", " ")}.`;
     await db.run(`

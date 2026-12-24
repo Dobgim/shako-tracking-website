@@ -184,6 +184,8 @@ async function openShipment(id) {
     form.elements.location.value = events.at(-1)?.location || "";
     form.elements.estimatedDelivery.value = shipment.estimated_delivery || "";
     form.elements.paymentStatus.value = shipment.payment_status;
+    form.elements.shippingFee.value = Number(shipment.shipping_fee ?? 0).toFixed(2);
+    form.elements.currency.value = shipment.currency || "USD";
     form.elements.trackingRemark.value = "";
     form.elements.remark.value = shipment.remark || "";
     const detail = document.querySelector("[data-shipment-detail]");
@@ -273,7 +275,7 @@ document.querySelector("[data-create-form]").addEventListener("submit", async (e
     const data = await api("/api/admin/shipments", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))) });
     form.reset();
     form.elements.quantity.value = "1";
-    form.elements.shippingFee.value = "0";
+    form.elements.shippingFee.value = "";
     const emails = data.emails || {};
     let emailNote = "";
     if (emails.sent?.length) emailNote += ` · Email sent to ${emails.sent.join(" and ")}`;
